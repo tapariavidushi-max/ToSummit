@@ -1,0 +1,3265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ToSummit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root[data-theme="light"] {
+    --bg: #EDE6D6;
+    --bg-card: #FFFDF9;
+    --bg-beige: #E3D9C4;
+    --text: #2B2620;
+    --text-muted: #6B6255;
+    --accent: #C1683F;
+    --accent-deep: #A24F2C;
+    --accent-soft: #EDD9C9;
+    --moss: #6E7A61;
+    --moss-deep: #56604A;
+    --moss-soft: #DCE1D3;
+    --border: #D8CDB6;
+    --shadow: rgba(43,38,32,0.12);
+    --gold: #A9822F;
+    --danger: #B24A3A;
+    --grain: rgba(43,38,32,0.035);
+  }
+  :root[data-theme="dark"] {
+    --bg: #17140F;
+    --bg-card: #2B241A;
+    --bg-beige: #332C21;
+    --text: #EDE7DA;
+    --text-muted: #A79E8C;
+    --accent: #D9835A;
+    --accent-deep: #B5623A;
+    --accent-soft: #43302484;
+    --moss: #96A488;
+    --moss-deep: #79866C;
+    --moss-soft: #333B2C;
+    --border: #423A2C;
+    --shadow: rgba(0,0,0,0.4);
+    --gold: #C9A24B;
+    --danger: #D1685A;
+    --grain: rgba(255,250,240,0.03);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(var(--grain) 1px, transparent 1px) 0 0/22px 22px, var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: hidden;
+  }
+
+  .serif { font-family: 'Fraunces', serif; }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, var(--accent-soft) 0%, var(--bg) 100%);
+    position: sticky; top: 0; z-index: 30;
+  }
+  .wordmark { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+  .wordmark .peak-mark {
+    color: var(--bg-card); background: linear-gradient(160deg, var(--accent), var(--accent-deep));
+    width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+    font-size: 15px; box-shadow: 0 2px 6px var(--shadow);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--bg-card); display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .icon-btn:hover { transform: translateY(-1px); background: var(--bg-beige); }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(160deg, var(--moss), var(--moss-deep));
+    color: var(--bg-card); display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-weight: 500; border: 1px solid var(--border);
+    box-shadow: 0 2px 6px var(--shadow);
+  }
+
+  .compass-section-head { max-width: 1200px; margin: 0 auto; padding: 22px 28px 4px; }
+  .compass-section-head h2 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; }
+  .compass-section-head .sub { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-muted); margin-top: 2px; letter-spacing: 0.04em; }
+  .compass-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 14px 28px 20px; max-width: 1200px; margin: 0 auto; }
+  .compass-card {
+    position: relative; background: var(--bg-card); border: 1px solid var(--border);
+    border-left: 3px solid var(--card-flag, var(--border)); border-radius: 16px;
+    padding: 16px 18px 16px 16px; box-shadow: 0 2px 10px var(--shadow); overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .compass-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--shadow); }
+  .compass-card::after {
+    content: attr(data-glyph); position: absolute; right: 10px; top: 6px; font-size: 34px;
+    opacity: 0.11; color: var(--card-flag, var(--text)); line-height: 1; pointer-events: none;
+  }
+  .compass-card.terra { --card-flag: var(--accent); }
+  .compass-card.moss { --card-flag: var(--moss); }
+  .compass-card.gold { --card-flag: var(--gold); }
+  .compass-card.shape-peak-r { clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); padding-right: 30px; }
+  .compass-card.shape-peak-l { clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 22px); padding-left: 30px; }
+  .card-badge { width: 30px; height: 30px; border-radius: 9px; background: var(--card-flag, var(--border)); color: var(--bg-card); display: flex; align-items: center; justify-content: center; font-size: 14px; margin-bottom: 10px; }
+  .compass-label { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--card-flag, var(--text-muted)); margin-bottom: 8px; font-weight: 500; }
+  .compass-body { font-size: 14.5px; line-height: 1.45; color: var(--text); position: relative; z-index: 1; }
+  .compass-body.accent { color: var(--accent); font-weight: 500; }
+
+  .map-wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px 60px; }
+  .map-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 8px 0 6px; }
+  .map-heading h1 { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600; }
+  .map-heading .sub { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--text-muted); }
+  .map-container {
+    position: relative; width: 100%; aspect-ratio: 600 / 1400;
+    background: radial-gradient(ellipse at 50% 15%, var(--bg-card) 0%, var(--bg-beige) 150%);
+    border: 1px solid var(--border); border-radius: 24px; overflow: hidden; box-shadow: 0 4px 24px var(--shadow);
+  }
+
+  .map-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .node {
+    position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column;
+    align-items: center; gap: 6px; cursor: pointer; background: none; border: none;
+    font-family: 'Inter', sans-serif; z-index: 5;
+  }
+  .node-icon {
+    width: 42px; height: 42px; border-radius: 50%; background: var(--bg-card); border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center; font-size: 17px;
+    box-shadow: 0 2px 8px var(--shadow), inset 0 2px 3px rgba(255,255,255,0.35);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .node:hover .node-icon { transform: translateY(-3px) scale(1.06); border-color: var(--accent); }
+  .node.small .node-icon { width: 34px; height: 34px; font-size: 14px; }
+.node.summit .node-icon{
+    width:56px;
+    height:56px;
+    font-size:22px;
+
+    background:linear-gradient(
+        160deg,
+        #fffaf1,
+        var(--accent-soft),
+        var(--bg-card)
+    );
+
+    border:2px solid var(--gold);
+
+    box-shadow:
+        0 0 0 rgba(201,162,75,0);
+
+    animation:summitGlow 6s ease-in-out infinite;
+}
+  .node.here .node-icon { background: linear-gradient(160deg, var(--moss), var(--moss-deep)); border-color: var(--moss); color: var(--bg-card); }
+  .node-label { font-size: 11.5px; font-weight: 500; color: var(--text); background: var(--bg); padding: 2px 7px; border-radius: 8px; white-space: nowrap; }
+  .node.small .node-label { font-size: 10px; color: var(--text-muted); }
+  .here-pin { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: var(--moss); letter-spacing: 0.05em; }
+
+  .backdrop { position: fixed; inset: 0; background: rgba(20,17,12,0.35); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 40; }
+  .backdrop.open { opacity: 1; pointer-events: auto; }
+  .panel {
+    position: fixed; top: 0; right: 0; bottom: 0; width: 440px; max-width: 92vw; background: var(--bg);
+    border-left: 1px solid var(--border); transform: translateX(100%);
+    transition: transform 0.32s cubic-bezier(.4,0,.2,1); z-index: 50; overflow-y: auto; padding: 26px 26px 60px;
+  }
+  .panel.open { transform: translateX(0); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .panel-title { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 600; }
+  .panel-elev { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-muted); margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px dashed var(--border); }
+  .close-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-card); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+
+  .panel-section { margin-bottom: 22px; }
+  .panel-section h3 { font-size: 11px; font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); margin-bottom: 10px; }
+  .card-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; transition: box-shadow 0.15s ease; }
+  .card-item:hover { box-shadow: 0 3px 12px var(--shadow); }
+  .card-item .row1 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .card-item .title { font-weight: 500; font-size: 14.5px; flex: 1; }
+  .card-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .icon-mini { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .icon-mini:hover { color: var(--accent); border-color: var(--accent); }
+  .icon-mini.danger:hover { color: var(--danger); border-color: var(--danger); }
+  .chip { font-family: 'IBM Plex Mono', monospace; font-size: 10px; padding: 3px 9px; border-radius: 20px; background: var(--moss-soft); color: var(--moss); }
+  .chip.warm { background: var(--accent-soft); color: var(--accent); }
+  .progress-track { height: 5px; border-radius: 3px; background: var(--bg-beige); overflow: hidden; margin-top: 8px; }
+  .progress-fill { height: 100%; background: var(--moss); border-radius: 3px; transition: width 0.25s ease; }
+  .card-note { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+  .reminder-note { font-size: 12px; color: var(--accent); margin-top: 6px; font-family: 'IBM Plex Mono', monospace; }
+  .prompt-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .prompt-box p { font-size: 14px; line-height: 1.55; margin-bottom: 10px; }
+  textarea, input[type=text], input[type=number], input[type=date] {
+    width: 100%; font-family: 'Inter', sans-serif; font-size: 13.5px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); resize: none;
+  }
+  textarea { min-height: 64px; }
+  .btn {
+    font-family: 'Inter', sans-serif; font-size: 13.5px; font-weight: 500; padding: 9px 18px; border-radius: 10px;
+    border: none; background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: #FBF9F5;
+    cursor: pointer; margin-top: 10px; box-shadow: 0 2px 6px var(--shadow); transition: transform 0.12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.5; cursor: default; transform: none; }
+  .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); box-shadow: none; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .pill { font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border); cursor: pointer; color: var(--text-muted); background: var(--bg-card); }
+  .pill.active { border-color: var(--moss); color: var(--moss); background: var(--moss-soft); }
+
+  .timer-display { font-family: 'IBM Plex Mono', monospace; font-size: 54px; text-align: center; padding: 30px 0 10px; letter-spacing: 1px; }
+  .timer-controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+
+  .entry-form { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .entry-form .field { margin-bottom: 8px; }
+  .entry-form label { font-family: 'IBM Plex Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); display: block; margin-bottom: 4px; }
+  .entry-form select { width: 100%; font-family: 'Inter', sans-serif; font-size: 13.5px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); }
+  .entry-form .form-row { display: flex; gap: 8px; }
+  .entry-form .form-row .field { flex: 1; }
+  .range-row { display: flex; align-items: center; gap: 10px; }
+  .range-row input[type=range] { flex: 1; accent-color: var(--moss); }
+  .range-row span { font-family: 'IBM Plex Mono', monospace; font-size: 12px; width: 34px; text-align: right; }
+  .form-btns { display: flex; gap: 8px; margin-top: 4px; }
+  .form-btns .btn { margin-top: 0; }
+
+  .toggle-switch { width: 40px; height: 22px; border-radius: 20px; background: var(--border); position: relative; cursor: pointer; flex-shrink: 0; transition: background 0.2s ease; }
+  .toggle-switch.on { background: var(--moss); }
+  .toggle-***** { width: 16px; height: 16px; border-radius: 50%; background: var(--bg-card); position: absolute; top: 3px; left: 3px; transition: left 0.2s ease; }
+  .toggle-switch.on .toggle-***** { left: 21px; }
+  .cat-chip { display: inline-flex; align-items: center; gap: 6px; margin: 0 6px 6px 0; }
+  .cat-chip span.x { cursor: pointer; opacity: 0.6; }
+  .cat-chip span.x:hover { opacity: 1; color: var(--danger); }
+
+  .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; }
+  .cal-dow { font-family: 'IBM Plex Mono', monospace; font-size: 9px; color: var(--text-muted); text-align: center; padding-bottom: 2px; }
+  .cal-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 11px; cursor: pointer; background: var(--bg-card); border: 1px solid var(--border); }
+  .cal-cell.empty { visibility: hidden; cursor: default; }
+  .cal-cell.today { border-color: var(--accent); font-weight: 600; }
+  .cal-cell.marked { background: var(--moss-soft); color: var(--moss); font-weight: 500; }
+  .cal-cell.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  .rec-indicator { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-right: 6px; animation: pulse 1.2s infinite; }
+  @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+.trail-path{
+
+    stroke-dashoffset:0;
+
+    animation:trailFlow 5s linear infinite;
+
+}
+
+@keyframes trailFlow{
+
+    from{
+
+        stroke-dashoffset:0;
+
+    }
+
+    to{
+
+        stroke-dashoffset:-110;
+
+    }
+
+}
+
+@keyframes summitGlow{
+
+    0%,100%{
+
+        transform:scale(1);
+
+        box-shadow:
+            0 0 0 4px rgba(214,140,96,.18),
+            0 0 18px rgba(214,140,96,.35),
+            0 0 36px rgba(214,140,96,.20);
+
+    }
+
+    50%{
+
+        transform:scale(1.06);
+
+        box-shadow:
+            0 0 0 7px rgba(214,140,96,.28),
+            0 0 34px rgba(214,140,96,.65),
+            0 0 70px rgba(214,140,96,.40);
+
+    }
+
+}
+
+@keyframes summitPulse{
+
+    0%{
+
+        transform:scale(1);
+
+        box-shadow:
+            0 0 0 rgba(193,104,63,0);
+
+    }
+
+    25%{
+
+        transform:scale(1.18);
+
+        box-shadow:
+            0 0 20px rgba(193,104,63,.45),
+            0 0 45px rgba(193,104,63,.25);
+
+    }
+
+    50%{
+
+        transform:scale(1.08);
+
+        box-shadow:
+            0 0 35px rgba(193,104,63,.65),
+            0 0 70px rgba(193,104,63,.35);
+
+    }
+
+    100%{
+
+        transform:scale(1);
+
+        box-shadow:
+            0 0 0 rgba(193,104,63,0);
+
+    }
+
+}
+.goal-completing{
+
+    position:relative;
+
+    overflow:visible;
+
+    animation:goalGlow .45s ease forwards;
+
+}
+
+.goal-flying{
+
+    animation:goalFly .9s ease forwards;
+
+}
+
+@keyframes goalGlow{
+
+    0%{
+
+        box-shadow:0 0 0 rgba(0,0,0,0);
+
+    }
+
+    40%{
+
+        box-shadow:
+        0 0 18px rgba(198,143,72,.55),
+        0 0 45px rgba(198,143,72,.25);
+
+    }
+
+    100%{
+
+        box-shadow:
+        0 0 10px rgba(198,143,72,.35);
+
+    }
+
+}
+
+@keyframes goalFly{
+
+    0%{
+
+        opacity:1;
+        transform:translateX(0) scale(1);
+
+    }
+
+    100%{
+
+        opacity:0;
+
+transform:
+translateX(230px)
+translateY(-8px)
+scale(.55)
+rotate(6deg);
+
+filter:
+blur(4px);
+
+box-shadow:
+0 0 40px rgba(214,162,82,.5);
+    }
+
+}
+
+.goal-completing::after{
+
+    content:"";
+
+    position:absolute;
+
+    inset:-20px;
+
+    pointer-events:none;
+
+    background:
+    radial-gradient(circle,#d9a85b 2px,transparent 3px) 12% 20%/18px 18px,
+    radial-gradient(circle,#e6c67b 2px,transparent 3px) 75% 25%/20px 20px,
+    radial-gradient(circle,#c98d42 2px,transparent 3px) 40% 75%/16px 16px,
+    radial-gradient(circle,#f0d99b 2px,transparent 3px) 85% 70%/22px 22px;
+
+    opacity:0;
+
+    animation:goldDust .9s ease forwards;
+
+}
+
+@keyframes goldDust{
+
+    0%{
+
+        opacity:0;
+        transform:scale(.8);
+
+    }
+
+    20%{
+
+        opacity:1;
+
+    }
+
+    100%{
+
+        opacity:0;
+
+        transform:scale(1.35);
+
+        filter:blur(1px);
+
+    }
+
+}
+
+  .register-tab {
+    position: fixed; bottom: 26px; right: 26px; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 30px; padding: 12px 20px; display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 500; box-shadow: 0 4px 16px var(--shadow); cursor: pointer; z-index: 45;
+  }
+  .register-panel-body { background: repeating-linear-gradient(var(--bg-card), var(--bg-card) 27px, var(--border) 28px); }
+  .register-entry { padding: 10px 0; border-bottom: 1px dashed var(--border); }
+  .register-entry .who { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: var(--moss); }
+  .register-entry .note { font-size: 13.5px; margin-top: 3px; line-height: 1.4; }
+
+  .auth-backdrop { position: fixed; inset: 0; background: rgba(20,17,12,0.45); opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 60; display: flex; align-items: center; justify-content: center; }
+  .auth-backdrop.open { opacity: 1; pointer-events: auto; }
+  .auth-modal { width: 380px; max-width: 90vw; background: var(--bg); border: 1px solid var(--border); border-radius: 20px; padding: 28px; box-shadow: 0 12px 40px var(--shadow); transform: translateY(10px); transition: transform 0.25s ease; }
+  .auth-backdrop.open .auth-modal { transform: translateY(0); }
+  .auth-modal h2 { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 4px; font-weight: 600; }
+  .auth-modal .sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+  .auth-option {
+    width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: 12px; background: var(--bg-card); font-family: 'Inter', sans-serif; font-size: 14px;
+    cursor: pointer; margin-bottom: 10px; color: var(--text); transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .auth-option:hover { transform: translateY(-1px); box-shadow: 0 3px 10px var(--shadow); border-color: var(--moss); }
+  .auth-option .ic { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); flex-shrink: 0; }
+  .auth-inline-field { display: none; margin-top: -4px; margin-bottom: 12px; }
+  .auth-inline-field.show { display: block; }
+  .auth-inline-field input { margin-bottom: 8px; }
+  .auth-note { font-size: 11.5px; color: var(--text-muted); margin-top: 14px; line-height: 1.5; }
+
+  @media (max-width: 720px) {
+.compass-strip{
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+}
+
+.compass-card:nth-child(3){
+    grid-column:1 / -1;
+}  }
+/* ---------- Notes Editor ---------- */
+
+.note-editor{
+
+    min-height:180px;
+
+    padding:14px 16px;
+
+    border:1px solid rgba(255,255,255,.08);
+
+    border-radius:14px;
+
+    background:rgba(255,255,255,.025);
+
+    color:#F4F0E6;
+
+    outline:none;
+
+    white-space:pre-wrap;
+
+    line-height:1.65;
+
+    transition:.2s;
+
+}
+
+.note-editor:focus{
+
+    border-color:rgba(224,196,140,.35);
+
+    background:rgba(255,255,255,.04);
+
+}
+
+/* Placeholder */
+
+.note-placeholder{
+
+    color:rgba(244,240,230,.38);
+
+    font-style:italic;
+
+    user-select:none;
+
+    pointer-events:none;
+
+}
+
+/* ---------- Toolbar ---------- */
+
+.editor-toolbar{
+
+    display:flex;
+
+    gap:8px;
+
+    flex-wrap:wrap;
+
+    margin-bottom:12px;
+
+}
+
+.editor-toolbar button{
+
+    appearance:none;
+    -webkit-appearance:none;
+
+    background:rgba(255,255,255,.035);
+
+    color:#D9C6A0;
+
+    border:1px solid rgba(255,255,255,.06);
+
+    border-radius:9px;
+
+    padding:6px 11px;
+
+    font-size:13px;
+
+    font-weight:500;
+
+    cursor:pointer;
+
+    transition:.18s ease;
+
+}
+
+.editor-toolbar button:hover{
+
+    background:rgba(224,196,140,.08);
+
+    border-color:rgba(224,196,140,.18);
+
+    color:#F1DFC0;
+
+}
+
+.editor-toolbar button:active{
+
+    transform:scale(.96);
+
+}
+
+.note-placeholder{
+
+    color:rgba(231,216,177,.45);
+
+    pointer-events:none;
+
+}
+
+/* ---------- FOCUS MODE ---------- */
+
+body.focus-mode .compass-section-head,
+body.focus-mode .compass-strip{
+    display:none;
+}
+
+body.focus-mode .map-container{
+
+    aspect-ratio:600/650;
+    transition:.45s ease;
+
+}
+
+body.focus-mode .trail-path{
+
+    stroke-width:3;
+
+}
+
+body.focus-mode #nodeCompass{
+
+    left:50%!important;
+    top:88%!important;
+
+}
+
+body.focus-mode #nodeGoals{
+
+    left:50%!important;
+    top:62%!important;
+
+}
+
+body.focus-mode #nodeFocus{
+
+    left:50%!important;
+    top:34%!important;
+
+}
+
+body.focus-mode #nodeSummit{
+
+    left:50%!important;
+    top:10%!important;
+
+}
+
+body.focus-mode .focus-hide{
+
+    display:none;
+
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wordmark"><span class="peak-mark">&#9650;</span>ToSummit</div>
+  <div class="topbar-right">
+    <button
+    class="icon-btn"
+    id="focusModeBtn"
+    title="Focus Mode">
+    ◎
+</button>
+    <button class="icon-btn" id="themeToggle" title="Toggle theme">&#9789;</button>
+    <button class="icon-btn" id="settingsBtn" title="Settings">&#9881;</button>
+    <div class="avatar" id="profileBtn" title="Sign in" style="cursor:pointer; font-size:11px;">Sign In</div>
+  </div>
+</div>
+<div id="trailArea"> 
+<div class="compass-section-head">
+  <h2 class="serif">Your Compass</h2>
+  <div class="sub">A ONE-MINUTE READ, EVERY TIME YOU ARRIVE</div>
+</div>
+<div class="compass-strip" id="compassStrip"></div>
+
+<div class="map-wrap">
+  <div class="map-heading">
+    <h1 class="serif">The trail</h1>
+    <div class="sub">12 CAMPS &middot; 1 SUMMIT &middot; ELEV. GAIN VARIES BY WEEK</div>
+  </div>  </div>
+
+
+  <div class="map-container" id="mapContainer">
+    <svg class="map-svg" viewBox="0 0 600 1400" preserveAspectRatio="xMidYMid meet">
+      <g fill="none" stroke="var(--border)" stroke-width="1.2" opacity="0.6">
+        <path d="M -20,1300 C 150,1230 450,1230 620,1300 C 450,1360 150,1360 -20,1300 Z"/>
+        <path d="M 10,1250 C 160,1200 440,1200 590,1250 C 440,1295 160,1295 10,1250 Z"/>
+        <path d="M -20,1050 C 150,980 450,980 620,1050 C 450,1110 150,1110 -20,1050 Z"/>
+        <path d="M 10,1000 C 160,950 440,950 590,1000 C 440,1045 160,1045 10,1000 Z"/>
+        <path d="M -20,800 C 150,730 450,730 620,800 C 450,860 150,860 -20,800 Z"/>
+        <path d="M 10,750 C 160,700 440,700 590,750 C 440,795 160,795 10,750 Z"/>
+        <path d="M -20,550 C 150,480 450,480 620,550 C 450,610 150,610 -20,550 Z"/>
+        <path d="M 10,500 C 160,450 440,450 590,500 C 440,545 160,545 10,500 Z"/>
+        <path d="M -20,300 C 130,200 470,200 620,300 C 470,390 130,390 -20,300 Z"/>
+        <path d="M 20,260 C 150,190 450,190 580,260 C 450,320 150,320 20,260 Z"/>
+        <path d="M 60,150 C 170,100 430,100 540,150 C 430,195 170,195 60,150 Z"/>
+      </g>
+
+<path
+class="trail-path"
+d="M300,1340 Q160,1280 160,1220 Q160,1180 440,1140 Q460,1100 180,1020 Q140,980 420,940 Q460,900 160,820 Q120,780 440,740 Q470,700 180,620 Q140,580 420,540 Q460,500 160,420 Q120,380 420,340 Q460,300 200,220 Q160,160 300,100"
+fill="none"
+stroke="var(--moss)"
+stroke-width="2.5"
+stroke-dasharray="1 10"
+stroke-linecap="round"
+opacity="0.85"/>
+    </svg>
+
+    <button id="focusCompass" class="node here" style="left:50%; top:95.71%;" data-panel="compass">
+      <div class="node-icon">&#8982;</div>
+      <div class="node-label">Compass</div>
+      <div class="here-pin">YOU ARE HERE</div>
+    </button>
+    <button  id="focusGoals" class="node" style="left:26.67%; top:87.14%;" data-panel="goals">
+      <div class="node-icon">&#9650;</div><div class="node-label">Goals</div>
+    </button>
+    <button class="node focus-hide" style="left:73.33%; top:81.43%;" data-panel="reflections">
+      <div class="node-icon">&#9650;</div><div class="node-label">Reflections</div>
+    </button>
+    <button class="node focus-hide" style="left:30%; top:72.86%;" data-panel="decisions">
+      <div class="node-icon">&#9650;</div><div class="node-label">Decisions</div>
+    </button>
+    <button class="node focus-hide" style="left:70%; top:67.14%;" data-panel="lessons">
+      <div class="node-icon">&#9650;</div><div class="node-label">Lessons</div>
+    </button>
+    <button class="node focus-hide" style="left:26.67%; top:58.57%;" data-panel="schedule">
+      <div class="node-icon">&#9650;</div><div class="node-label">Schedule</div>
+    </button>
+    <button class="node focus-hide" style="left:73.33%; top:52.86%;" data-panel="notes">
+      <div class="node-icon">&#9650;</div><div class="node-label">Notes</div>
+    </button>
+    <button class="node focus-hide" style="left:30%; top:44.29%;" data-panel="challenges">
+      <div class="node-icon">&#9650;</div><div class="node-label">Challenges</div>
+    </button>
+    <button class="node focus-hide" style="left:70%; top:38.57%;" data-panel="capsule">
+      <div class="node-icon">&#9650;</div><div class="node-label">Time Capsule</div>
+    </button>
+    <button class="node focus-hide" style="left:26.67%; top:30%;" data-panel="mentor">
+      <div class="node-icon">&#9650;</div><div class="node-label">Mentor</div>
+    </button>
+    <button id="focusTimer" class="node small" style="left:70%; top:24.29%;" data-panel="timer">
+      <div class="node-icon">&#9650;</div><div class="node-label">Focus Timer</div>
+    </button>
+    <button class="node focus-hide" style="left:33.33%; top:15.71%;" data-panel="analytics">
+      <div class="node-icon">&#9650;</div><div class="node-label">Analytics</div>
+    </button>
+    <button id="nodeSummit" class="node summit" style="left:50%; top:7.14%;" data-panel="vault">
+      <div class="node-icon">&#9733;</div><div class="node-label">Achievement Vault</div>
+    </button>
+  </div>
+</div>
+
+<div class="register-tab" id="registerTab">&#128214; Summit Register</div>
+<div class="backdrop" id="backdrop"></div>
+
+<div class="panel" id="panel">
+  <div class="panel-head">
+    <div class="panel-title serif" id="panelTitle">Camp</div>
+    <button class="close-btn" id="closePanel">&#10005;</button>
+  </div>
+  <div class="panel-elev mono" id="panelElev">ELEV —</div>
+  <div id="panelContent"></div>
+</div>
+
+<div class="auth-backdrop" id="authBackdrop">
+  <div class="auth-modal">
+    <h2 class="serif">Welcome to the trail</h2>
+    <div class="sub">Sign in to save your progress and pick up where you left off.</div>
+
+    <div class="auth-option" id="authEmailToggle">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+      Continue with Email
+    </div>
+
+<div class="auth-inline-field" id="authEmailField">
+<input
+    type="text"
+    id="authUsernameInput"
+    placeholder="Choose a username"
+>
+
+<input
+    type="email"
+    id="authEmailInput"
+    placeholder="you@example.com"
+    style="margin-top:8px;"
+>
+
+<input
+    type="password"
+    id="authPasswordInput"
+    placeholder="Password"
+    style="margin-top:8px;"
+>
+
+<button
+    class="btn"
+    id="authEmailSubmit"
+    style="width:100%; margin-top:10px;"
+>
+    Continue
+</button>
+</div>
+
+    <div class="auth-option" id="authPhoneToggle">
+      <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg></span>
+      Continue with Phone
+    </div>
+    <div class="auth-inline-field" id="authPhoneField">
+      <input type="text" id="authPhoneInput" placeholder="+1 555 000 0000">
+      <button class="btn" id="authPhoneSubmit" style="width:100%; margin-top:0;">Continue</button>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+
+<script>
+
+  const sb = window.supabase.createClient(
+    "https://cbsylckkdwnugktomlkb.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNic3lsY2trZHdudWdrdG9tbGtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQxMDI0MTAsImV4cCI6MjA5OTY3ODQxMH0.qDrY8wRREu9QNshhqcsBjdwlXqGwO-fFR32FNkccGlM"
+);
+/* ============ HELPERS ============ */
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function addDays(n) { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function addYears(n) { const d = new Date(); d.setFullYear(d.getFullYear() + n); return d.toISOString().slice(0, 10); }
+function formatDateLabel(dateStr) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  if (isNaN(d)) return dateStr;
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function toggleFocusMode(){
+
+    document.body.classList.toggle("focus-mode");
+
+}
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str == null ? '' : String(str);
+  return div.innerHTML;
+}
+
+/* ============ THEME ============ */
+const themeToggle = document.getElementById('themeToggle');
+const root = document.documentElement;
+themeToggle.addEventListener('click', () => {
+  const cur = root.getAttribute('data-theme');
+  root.setAttribute('data-theme', cur === 'light' ? 'dark' : 'light');
+  themeToggle.textContent = cur === 'light' ? String.fromCharCode(9728) : String.fromCharCode(9789);
+});
+
+/* ============ ELEMENT REFS ============ */
+const panel = document.getElementById('panel');
+const backdrop = document.getElementById('backdrop');
+const panelTitle = document.getElementById('panelTitle');
+const panelElev = document.getElementById('panelElev');
+const panelContent = document.getElementById('panelContent');
+
+/* ============ DEFAULT DATA ============ */
+const DEFAULT_GOALS = [
+  { id: 1, title: 'Ship portfolio site', category: 'Career', due: 'Aug 2', progress: 64, note: 'Est. 14h · Logged 9h so far', reminderDate: '', reminderTime: '', status: 'active', completedDate: '', audioUrl: null },
+  { id: 2, title: 'Read one book on negotiation', category: 'Learning', due: 'No due date', progress: 36, note: 'Chapter 4 of 11', reminderDate: '', reminderTime: '', status: 'active', completedDate: '', audioUrl: null },
+  { id: 3, title: 'Run 3x this week', category: 'Health', due: 'This week', progress: 33, note: 'Paused Tuesday — reflection logged, no penalty applied', reminderDate: '', reminderTime: '', status: 'active', completedDate: '', audioUrl: null }
+];
+const DEFAULT_STORE = {
+  reflections: [{ id: 1, prompt: 'Goal paused: "Run 3x this week"', answer: "I said I was tired, but really I didn't know where to run — I'd moved and hadn't found a route yet.", date: 'Jul 10' }],
+  decisions: [{ id: 1, title: 'Take the freelance project or decline?', context: 'Extra income, but a tight timeline against existing commitments.', confidence: 6, review: 'Aug 15' }],
+  lessons: [
+    { id: 1, text: 'I overestimate what I can finish in one sitting — I plan in hours, I execute in 40-minute bursts.' },
+    { id: 2, text: "I avoid starting when the first step isn't obvious. Writing just the first step the night before fixes this." },
+    { id: 3, text: 'I focus better before noon than I give myself credit for.' }
+  ],
+  vault: [
+    { id: 1, title: 'Finished your first freelance project', note: 'March — the one you almost turned down.' },
+    { id: 2, title: 'Had the hard conversation with your manager', note: "June — you'd been avoiding it for six weeks." },
+    { id: 3, title: 'Ran your first 5K', note: 'April — after three false starts.' }
+  ]
+};
+const DEFAULT_CATEGORIES = ['Personal', 'Career', 'Finance', 'Learning', 'Health', 'Relationships'];
+const DEFAULT_CHALLENGES = [{ id: 1, title: '100 pushups a day', duration: 100, daysCompleted: 12, category: 'Health', notes: 'Building strength before the fall.' }];
+const DEFAULT_CAPSULES = [
+  { id: 1, title: 'For a harder week', message: "If you're reading this, remember March — you didn't think you'd make it through that either.", unlockDate: '', createdDate: 'Jul 1, 2026' },
+  { id: 2, title: 'One year check-in', message: 'Did you ship the site? Did you keep running?', unlockDate: addYears(1), createdDate: formatDateLabel(todayStr()) }
+];
+const DEFAULT_SCHEDULE = [
+  { id: 1, title: 'Portfolio review call', type: 'Meeting', date: addDays(1), time: '2:00 PM', note: 'Bring updated mockups', reminderOn: true },
+  { id: 2, title: "Sam's birthday", type: 'Birthday', date: addDays(9), time: '', note: '', reminderOn: true }
+];
+const DEFAULT_NOTES = [{ id: 1, title: 'Why mornings work', content: 'I keep noticing the days that start with 10 minutes of quiet go better across the board.', date: formatDateLabel(todayStr()), audioUrl: null }];
+
+let goalsData = JSON.parse(JSON.stringify(DEFAULT_GOALS));
+let moduleStore = JSON.parse(JSON.stringify(DEFAULT_STORE));
+let categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+let challengesData = JSON.parse(JSON.stringify(DEFAULT_CHALLENGES));
+let capsulesData = JSON.parse(JSON.stringify(DEFAULT_CAPSULES));
+let scheduleData = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+let notesData = JSON.parse(JSON.stringify(DEFAULT_NOTES));
+let idCounters = { goals: 4, reflections: 2, decisions: 2, lessons: 4, vault: 4, challenges: 2, capsules: 3, schedule: 3, notes: 2 };
+let notificationsOn = false;
+let mentorPersonality = 'Balanced';
+let currentUser = null;
+let loggedIn = false;
+let userName = '';
+let userHandle = '';
+let focusMode = false;
+const categoryChipClass = { Career: 'warm', Health: 'moss', Finance: 'warm', Learning: '', Personal: '', Relationships: 'moss' };
+
+/* ============ STATIC PANEL CONTENT ============ */
+const content = {
+  compass: { title: 'Compass', elev: 'ELEV 0 FT — BASE CAMP',
+    html: `
+      <div class="panel-section"><h3>Today's focus</h3>
+        <div class="card-item"><div class="row1"><span class="title">Finish portfolio homepage layout</span><span class="chip">Career</span></div>
+        <div class="card-note">You blocked 9–11am for this. Your best focus window, based on the last 3 weeks.</div></div>
+      </div>
+      <div class="panel-section"><h3>Small wins this week</h3>
+        <div class="card-item"><span class="card-note">Returned to the gym goal after an 8-day gap — no reflection needed, you just came back.</span></div>
+        <div class="card-item"><span class="card-note">Wrote a hard decision down instead of avoiding it.</span></div>
+      </div>` },
+  goals: { title: 'Goals', elev: 'ELEV 420 FT' },
+  reflections: { title: 'Reflections', elev: 'ELEV 900 FT' },
+  decisions: { title: 'Decision Journal', elev: 'ELEV 1,240 FT' },
+  lessons: { title: 'Lessons', elev: 'ELEV 1,680 FT' },
+  schedule: { title: 'Schedule', elev: 'CAMP — PLAN AHEAD' },
+  notes: { title: 'Notes for Self', elev: 'CAMP — BRAIN DUMP' },
+  challenges: { title: 'Challenges', elev: 'CAMP — BUILD THE HABIT' },
+  capsule: { title: 'Time Capsule', elev: 'LOCKED CACHE' },
+  mentor: { title: 'AI Mentor', elev: 'OFF-TRAIL CABIN' },
+  timer: { title: 'Focus Timer', elev: 'ELEV 1,540 FT',
+    html: `
+      <div class="timer-display mono" id="timerDisplay">25:00</div>
+      <div class="timer-controls"><button class="btn" id="timerStart">Start</button><button class="btn ghost" id="timerReset">Reset</button></div>
+      <div class="panel-section"><h3>Linked goal</h3><div class="card-item"><span class="title">Ship portfolio site</span></div></div>` },
+  analytics: { title: 'Ascent Log', elev: 'ELEV — LIVE VIEW' },
+  vault: { title: 'Achievement Vault', elev: 'ELEV 4,200 FT — SUMMIT' },
+  settings: { title: 'Settings', elev: 'BASE CAMP SUPPLIES' },
+  profile: { title: 'Profile', elev: 'CLIMBER RECORD', html: `<div class="panel-section"><div class="card-note">Sign in to see your climber record.</div></div>` }
+};
+/* ============ PANEL DISPATCH ============ */
+function openPanel(key) {
+  const data = content[key];
+  panelTitle.textContent = data.title;
+  panelElev.textContent = data.elev;
+  panel.classList.add('open');
+  backdrop.classList.add('open');
+
+  if (key === 'goals') renderGoalsPanel();
+  else if (key === 'settings') renderSettingsPanel();
+  else if (key === 'mentor') renderMentorPanel();
+  else if (key === 'analytics') renderAnalyticsPanel();
+  else if (key === 'challenges') renderChallengesPanel();
+  else if (key === 'capsule') renderCapsulePanel();
+  else if (key === 'schedule') renderSchedulePanel();
+  else if (key === 'notes') renderNotesPanel();
+else if (key === 'reflections')
+    renderReflectionsPanel();
+
+else if (key === 'decisions')
+renderDecisionsPanel();
+
+else if (key === 'lessons')
+    panelContent.innerHTML = "<h3>Lessons coming soon...</h3>";
+
+else if (key === 'vault')
+    renderVaultPanel();
+          else if (key === 'profile' && loggedIn) renderProfilePanel();
+  else panelContent.innerHTML = data.html;
+
+  if (key === 'timer') initTimer();
+}
+document
+.getElementById("focusModeBtn")
+.addEventListener("click",toggleFocusMode);
+document.querySelectorAll('.node').forEach(node => node.addEventListener('click', () => openPanel(node.dataset.panel)));
+document.getElementById('settingsBtn').addEventListener('click', () => openPanel('settings'));
+document.getElementById('profileBtn').addEventListener('click', () => { if (loggedIn) openPanel('profile'); else authBackdrop.classList.add('open'); });
+document.getElementById('closePanel').addEventListener('click', closePanel);
+backdrop.addEventListener('click', closePanel);
+function closePanel() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+
+/* ============ SIGN-IN (simulated) ============ */
+const authBackdrop = document.getElementById('authBackdrop');
+authBackdrop.addEventListener('click', (e) => { if (e.target === authBackdrop) authBackdrop.classList.remove('open'); });
+document.getElementById('authEmailToggle').addEventListener('click', () => {
+    document.getElementById('authEmailField').classList.toggle('show');
+});
+document.getElementById('authEmailSubmit').addEventListener('click', async () => {
+
+    const username = document.getElementById('authUsernameInput').value.trim();
+    const email = document.getElementById('authEmailInput').value.trim();
+    const password = document.getElementById('authPasswordInput').value.trim();
+
+    if (!username || !email || !password) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    // Try logging in
+    let { data, error } = await sb.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    // If login fails, create account
+    if (error) {
+
+        const signup = await sb.auth.signUp({
+            email,
+            password
+        });
+
+        if (signup.error) {
+            alert(signup.error.message);
+            return;
+        }
+
+        // Save username
+// Save username
+const { data: profileData, error: profileError } = await sb
+    .from("profiles")
+.upsert({
+    id: signup.data.user.id,
+    name: username
+})
+    .select();
+
+console.log("Profile saved:", profileData);
+console.log("Profile error:", profileError);
+
+if (profileError) {
+    alert(profileError.message);
+    return;
+}
+        // Login again
+        const loginAgain = await sb.auth.signInWithPassword({
+            email,
+            password
+        });
+
+        if (loginAgain.error) {
+            alert(loginAgain.error.message);
+            return;
+        }
+
+        data = loginAgain.data;
+    }
+
+    // Read username from database
+    const { data: profile } = await sb
+        .from("profiles")
+        .select("name")
+        .eq("id", data.user.id)
+        .single();
+currentUser = data.user;
+currentUser = data.user;
+
+currentUsername = profile?.username || "";
+
+document.getElementById("authUsernameInput").textContent = currentUsername;
+
+
+await loadGoals();
+await loadReflections();
+await loadDecisions();
+await loadVault();
+await loadNotes()
+
+
+completeSignIn(
+    profile?.username || username,
+    email
+);
+});
+document.getElementById('authPhoneToggle').addEventListener('click', () => document.getElementById('authPhoneField').classList.toggle('show'));
+document.getElementById('authPhoneSubmit').addEventListener('click', () => { const val = document.getElementById('authPhoneInput').value.trim(); if (val) completeSignIn(val, val); });
+
+function completeSignIn(name, handle) {
+  loggedIn = true; userName = name; userHandle = handle;
+  const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'U';
+  const avatarEl = document.getElementById('profileBtn');
+  avatarEl.textContent = initials; avatarEl.style.fontSize = '13px'; avatarEl.title = 'Profile';
+  authBackdrop.classList.remove('open');
+  openPanel('profile');
+}
+function renderProfilePanel() {
+  panelContent.innerHTML = `
+    <div class="panel-section"><h3>Climber</h3>
+      <div class="card-item"><div class="row1"><span class="title">${escapeHtml(userName)}</span><span class="chip moss">On the trail since today</span></div>
+      <div class="card-note">${escapeHtml(userHandle)}</div></div></div>
+    <div class="panel-section"><h3>Trail stats</h3>
+      <div class="card-item"><span class="card-note">${goalsData.filter(g => g.status !== 'completed').length} goals in motion &middot; ${moduleStore.reflections.length} reflections logged &middot; ${moduleStore.vault.length} achievements in the vault</span></div></div>
+    <button class="btn ghost" id="signOutBtn">Sign out</button>`;
+  document.getElementById('signOutBtn').addEventListener('click', signOut);
+}
+
+async function signOut() {
+
+  await sb.auth.signOut();
+  currentUser = null;
+
+  loggedIn = false;
+
+  const avatarEl = document.getElementById('profileBtn');
+  avatarEl.textContent = 'Sign In';
+  avatarEl.style.fontSize = '11px';
+  avatarEl.title = 'Sign in';
+
+  closePanel();
+}
+/* ============ VOICE RECORDING ============ */
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecordingGoal = false;
+let isRecordingNote = false;
+
+async function startRecording(target) {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+mediaRecorder.onstop = async () => {
+
+  const blob = new Blob(audioChunks, {
+    type: 'audio/webm'
+  });
+
+
+const fileName = `${currentUser.id}/${Date.now()}.webm`;
+
+  const { data: uploadData, error: uploadError } =
+    await sb.storage
+    .from('voice-recordings')
+    .upload(fileName, blob);
+
+
+  if(uploadError){
+    console.log("Audio upload error:", uploadError);
+    return;
+  }
+
+
+const { data: urlData, error: urlError } =
+await sb.storage
+.from('voice-recordings')
+.createSignedUrl(fileName, 60 * 60);
+
+if(urlError){
+
+    console.log(urlError);
+
+    return;
+
+}
+
+const audioUrl=urlData.signedUrl;
+
+  stream.getTracks().forEach(t => t.stop());
+
+
+  if(target === 'goal'){
+
+    const { data, error } = await sb
+    .from('goals')
+    .insert({
+
+      user_id: currentUser.id,
+
+      title: 'Voice goal — tap to edit title',
+
+      category: categories[0] || 'Personal',
+
+      due: 'No due date',
+
+      note: 'Captured on the run',
+
+      progress: 0,
+
+      status:'active',
+
+      completed_date:'',
+
+      audio_url: audioUrl
+
+    })
+    .select()
+    .single();
+
+
+
+
+    if(error){
+      console.log("Goal save error:",error);
+      return;
+    }
+
+
+    goalsData.push({
+
+      id:data.id,
+
+      title:data.title,
+
+      category:data.category,
+
+      due:data.due,
+
+      progress:data.progress,
+
+      note:data.note,
+
+      reminderDate:'',
+
+      reminderTime:'',
+
+      status:data.status,
+
+      completedDate:'',
+
+      audioUrl:data.audio_url
+
+    });
+
+
+    renderGoalsPanel();
+    renderCompassStrip();
+
+}
+else if(target==="note"){
+
+    const {error}=await sb
+    .from("notes_self")
+    .insert({
+
+        user_id:currentUser.id,
+
+        title:"Voice note",
+
+        content:"",
+
+        audio_url:audioUrl
+
+    });
+
+    if(error){
+
+        alert(error.message);
+
+        return;
+
+    }
+
+    await loadNotes();
+
+    renderNotesPanel();
+}
+
+};
+
+    mediaRecorder.start();
+    return true;
+   }catch (err) {
+    alert("Microphone access isn't available in this preview — this will work once ToSummit is hosted with the right permissions.");
+    return false;
+  }
+}
+
+function stopRecording() { if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop(); }
+
+function celebrateGoal(){
+
+    const goalCard = document.querySelector(".card-item");
+
+    if(!goalCard) return;
+
+    goalCard.classList.add("goal-completing");
+
+    setTimeout(()=>{
+
+        goalCard.classList.add("goal-flying");
+
+    },450);
+
+}
+
+/* ============ CALENDAR COMPONENT (shared) ============ */
+function buildCalendarGrid(calId, viewDate, markedDates, selectedDay) {
+  const year = viewDate.getFullYear(), month = viewDate.getMonth();
+  const first = new Date(year, month, 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthLabel = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const today = todayStr();
+  let cells = '';
+  for (let i = 0; i < startDow; i++) cells += '<div class="cal-cell empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const cls = [markedDates.has(dateStr) ? 'marked' : '', dateStr === today ? 'today' : '', dateStr === selectedDay ? 'selected' : ''].join(' ');
+    cells += `<div class="cal-cell ${cls}" data-caldate="${calId}:${dateStr}">${d}</div>`;
+  }
+  return `
+    <div class="cal-head">
+      <button class="icon-mini" data-calnav="${calId}:-1">&#8249;</button>
+      <span class="mono" style="font-size:12px;">${monthLabel}</span>
+      <button class="icon-mini" data-calnav="${calId}:1">&#8250;</button>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-dow">S</div><div class="cal-dow">M</div><div class="cal-dow">T</div><div class="cal-dow">W</div><div class="cal-dow">T</div><div class="cal-dow">F</div><div class="cal-dow">S</div>
+      ${cells}
+    </div>`;
+}
+function wireCalendarEvents(calId, onNav, onDayClick) {
+  panelContent.querySelectorAll(`[data-calnav^="${calId}:"]`).forEach(btn => btn.addEventListener('click', () => onNav(btn.dataset.calnav.split(':')[1])));
+  panelContent.querySelectorAll(`[data-caldate^="${calId}:"]`).forEach(cell => cell.addEventListener('click', () => onDayClick(cell.dataset.caldate.split(':')[1])));
+}
+
+/* ============ GOALS ============ */
+let editingGoalId = null;
+let addingGoal = false;
+let goalsView = 'active';
+let goalsCalMonth = new Date();
+let selectedGoalsDay = null;
+
+async function loadGoals() {
+  const { data, error } = await sb
+    .from('goals')
+    .select('*')
+    .order('created_at', { ascending: true });
+
+  if (error) {
+    console.log("Loading goals error:", error);
+    return;
+  }
+
+  goalsData = data.map(g => ({
+    id: g.id,
+    title: g.title,
+    category: g.category,
+    due: g.due,
+    note: g.note,
+    progress: g.progress,
+    reminderDate: g.reminder_date || '',
+    reminderTime: g.reminder_time || '',
+    status: g.status,
+    completedDate: g.completed_date || '',
+    audioUrl: g.audio_url || null
+  }));
+
+  renderGoalsPanel();
+}
+
+function renderGoalsPanel() {
+  if (goalsView === 'history') { renderGoalsHistory(); return; }
+  let html = `<div class="pill-row"><div class="pill active" data-goalsview="active">Active</div><div class="pill" data-goalsview="history">History</div></div>`;
+  html += '<div class="panel-section"><h3>In motion</h3>';
+  const active = goalsData.filter(g => g.status !== 'completed');
+  if (!active.length) html += '<div class="card-note">No active goals — add one below.</div>';
+  active.forEach(g => {
+    if (editingGoalId === g.id) { html += goalFormHtml(g); }
+    else {
+      const chipClass = categoryChipClass[g.category] || '';
+      const reminderHtml = g.reminderDate ? `<div class="reminder-note">&#9201; Reminder: ${escapeHtml(g.reminderDate)}${g.reminderTime ? ' at ' + escapeHtml(g.reminderTime) : ''}</div>` : '';
+      const audioHtml = g.audioUrl ? `<audio controls src="${g.audioUrl}" style="width:100%; margin-top:8px;"></audio>` : '';
+      html += `
+        <div class="card-item">
+          <div class="row1"><span class="title">${escapeHtml(g.title)}</span>
+            <div class="card-actions">
+              <span class="chip ${chipClass}">${escapeHtml(g.category)}</span>
+              <button class="icon-mini" data-complete="${g.id}" title="Mark complete">&#10003;</button>
+              <button class="icon-mini" data-edit="${g.id}" title="Edit">&#9998;</button>
+              <button class="icon-mini danger" data-delete="${g.id}" title="Delete">&#10005;</button>
+            </div>
+          </div>
+          <div class="card-note">${escapeHtml(g.due)} &middot; ${escapeHtml(g.note)}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${g.progress}%"></div></div>
+          ${reminderHtml}${audioHtml}
+        </div>`;
+    }
+  });
+  html += '</div>';
+  if (addingGoal) html += '<div class="panel-section"><h3>New goal</h3>' + goalFormHtml(null) + '</div>';
+  else html += `<div style="display:flex; gap:8px;"><button class="btn ghost" id="addGoalBtn" style="flex:1;">+ New goal</button><button class="btn ${isRecordingGoal ? '' : 'ghost'}" id="onRunBtn" style="flex:1;">${isRecordingGoal ? '<span class="rec-indicator"></span>Stop' : '&#127908; On the run'}</button></div>`;
+
+  panelContent.innerHTML = html;
+  wireGoalsEvents();
+  panelContent.querySelectorAll('[data-goalsview]').forEach(p => p.addEventListener('click', () => { goalsView = p.dataset.goalsview; renderGoalsPanel(); }));
+  const onRunBtn = document.getElementById('onRunBtn');
+  if (onRunBtn) onRunBtn.addEventListener('click', toggleGoalRecording);
+}
+
+function renderGoalsHistory() {
+  const completed = goalsData.filter(g => g.status === 'completed');
+  const marked = new Set(completed.filter(g => g.completedDate).map(g => g.completedDate));
+  let list = selectedGoalsDay ? completed.filter(g => g.completedDate === selectedGoalsDay) : completed;
+  list = list.slice().sort((a, b) => (b.completedDate || '').localeCompare(a.completedDate || ''));
+  const listHtml = list.length ? list.map(g => `
+    <div class="card-item"><div class="row1"><span class="title">${escapeHtml(g.title)}</span><span class="chip moss">${formatDateLabel(g.completedDate)}</span></div>
+    <div class="card-note">${escapeHtml(g.category)} &middot; ${escapeHtml(g.note)}</div></div>`).join('') : '<div class="card-note">No completed goals here yet.</div>';
+
+  panelContent.innerHTML = `
+    <div class="pill-row"><div class="pill" data-goalsview="active">Active</div><div class="pill active" data-goalsview="history">History</div></div>
+    <div class="panel-section"><h3>Completed, by date</h3>
+      ${buildCalendarGrid('goals', goalsCalMonth, marked, selectedGoalsDay)}
+      ${selectedGoalsDay ? `<div style="margin-top:8px;"><button class="btn ghost" id="clearGoalsDay" style="margin-top:0;">Show all</button></div>` : ''}
+    </div>
+    <div class="panel-section"><h3>${selectedGoalsDay ? formatDateLabel(selectedGoalsDay) : 'All completed goals'}</h3>${listHtml}</div>`;
+
+  wireCalendarEvents('goals', (delta) => { goalsCalMonth.setMonth(goalsCalMonth.getMonth() + delta); renderGoalsHistory(); }, (dateStr) => { selectedGoalsDay = dateStr; renderGoalsHistory(); });
+  const clearBtn = document.getElementById('clearGoalsDay');
+  if (clearBtn) clearBtn.addEventListener('click', () => { selectedGoalsDay = null; renderGoalsHistory(); });
+  panelContent.querySelectorAll('[data-goalsview]').forEach(p => p.addEventListener('click', () => { goalsView = p.dataset.goalsview; renderGoalsPanel(); }));
+}
+
+async function toggleGoalRecording() {
+  if (!isRecordingGoal) { const ok = await startRecording('goal'); if (ok) { isRecordingGoal = true; renderGoalsPanel(); } }
+  else { stopRecording(); isRecordingGoal = false; renderGoalsPanel(); }
+}
+
+
+
+
+function goalFormHtml(g) {
+  const isNew = !g;
+  const idAttr = isNew ? 'new' : g.id;
+  const catOptions = categories.map(c => `<option value="${escapeHtml(c)}" ${!isNew && g.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+  return `
+    <div class="entry-form">
+      <div class="field"><label>Title</label><input type="text" id="gf-title-${idAttr}" value="${isNew ? '' : escapeHtml(g.title)}" placeholder="e.g. Finish first draft"></div>
+      <div class="form-row">
+        <div class="field"><label>Category</label><select id="gf-category-${idAttr}">${catOptions}</select></div>
+        <div class="field"><label>Target date</label><<input type="date" id="gf-due-${idAttr}" value="${isNew ? '' : (g.due || '')}"> </div>
+      </div>
+      <div class="field"><label>Notes</label><input type="text" id="gf-note-${idAttr}" value="${isNew ? '' : escapeHtml(g.note)}" placeholder="Estimated time, current status..."></div>
+      <div class="field"><label>Progress</label>
+        <div class="range-row">
+          <input type="range" min="0" max="100" id="gf-progress-${idAttr}" value="${isNew ? 0 : g.progress}" oninput="document.getElementById('gf-progress-label-${idAttr}').textContent = this.value + '%'">
+          <span id="gf-progress-label-${idAttr}">${isNew ? 0 : g.progress}%</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Reminder date</label><<input type="date" id="gf-reminderdate-${idAttr}" value="${isNew ? '' : (g.reminderDate || '')}">: </div>
+        <div class="field"><label>Reminder time</label><<input type="time" id="gf-remindertime-${idAttr}" value="${isNew ? '' : (g.reminderTime || '')}">: </div>
+      </div>
+      <div class="form-btns"><button class="btn" data-save="${idAttr}">${isNew ? 'Add goal' : 'Save'}</button><button class="btn ghost" data-cancel="${idAttr}">Cancel</button></div>
+    </div>`;
+}
+
+function wireGoalsEvents() {
+  const addBtn = document.getElementById('addGoalBtn');
+  if (addBtn) addBtn.addEventListener('click', () => { addingGoal = true; renderGoalsPanel(); });
+panelContent.querySelectorAll('[data-complete]').forEach(btn =>
+    btn.addEventListener('click', async () => {
+
+        const id = btn.dataset.complete;
+
+        celebrateGoal();
+
+        setTimeout(async () => {
+
+            const { error } = await sb
+                .from("goals")
+                .update({
+                    status: "completed",
+                    completed_date: todayStr(),
+                    progress: 100
+                })
+                .eq("id", id);
+
+            if (error) {
+                alert(error.message);
+                return;
+            }
+
+            await loadGoals();
+
+            renderCompassStrip();
+
+            renderGoalsPanel();
+
+        }, 900);
+
+    })
+);
+panelContent.querySelectorAll('[data-delete]').forEach(btn =>
+    btn.addEventListener('click', async () => {
+
+const id = btn.dataset.delete;
+        const { error } = await sb
+            .from("goals")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        await loadGoals();
+        renderCompassStrip();
+
+    })
+);
+  panelContent.querySelectorAll('[data-edit]').forEach(btn => btn.addEventListener('click', () => { editingGoalId = (btn.dataset.edit); addingGoal = false; renderGoalsPanel(); }));
+  panelContent.querySelectorAll('[data-cancel]').forEach(btn => btn.addEventListener('click', () => { editingGoalId = null; addingGoal = false; renderGoalsPanel(); }));
+  panelContent.querySelectorAll('[data-save]').forEach(btn => {
+btn.addEventListener('click', async () => {
+        const idAttr = btn.dataset.save;
+      const title = document.getElementById(`gf-title-${idAttr}`).value.trim();
+      if (!title) return;
+      const category = document.getElementById(`gf-category-${idAttr}`).value;
+      const due = document.getElementById(`gf-due-${idAttr}`).value.trim() || 'No due date';
+      const note = document.getElementById(`gf-note-${idAttr}`).value.trim();
+      const progress = parseInt(document.getElementById(`gf-progress-${idAttr}`).value);
+      const reminderDate = document.getElementById(`gf-reminderdate-${idAttr}`).value.trim();
+      const reminderTime = document.getElementById(`gf-remindertime-${idAttr}`).value.trim();
+if (idAttr === 'new') {
+
+    const {
+        data: { user }
+    } = await sb.auth.getUser();
+
+    const { error } = await sb
+        .from("goals")
+        .insert({
+            user_id: user.id,
+            title,
+            category,
+            due: due || null,
+            note,
+            progress,
+reminder_date: reminderDate || null,
+            reminder_time: reminderTime || null,
+            status: "active",
+            completed_date: null,
+            audio_url: null
+        });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    addingGoal = false;
+    await loadGoals();
+}  
+else {
+
+    const { error } = await sb
+        .from("goals")
+        .update({
+            title,
+            category,
+            due,
+            note,
+            progress,
+            reminder_date: reminderDate || null,
+            reminder_time: reminderTime || null
+        })
+        .eq("id", idAttr);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    editingGoalId = null;
+
+    await loadGoals();
+
+    renderCompassStrip();
+}
+    });
+    });
+}
+
+/* ============ REFLECTIONS ============ */
+
+let addingReflection = false;
+let editingReflectionId = null;
+
+async function loadReflections() {
+
+    const user = currentUser;
+
+    const { data, error } = await sb
+        .from("reflections")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+        console.log(data);
+
+    if (error) {
+        console.log(error);
+        return;
+    }
+
+    moduleStore.reflections = data || [];
+
+}
+
+function renderReflectionsPanel() {
+
+    let html = `
+<div class="panel-section">
+<h3>Your reflections</h3>
+`;
+
+    moduleStore.reflections.forEach(r => {
+
+        if (editingReflectionId === r.id) {
+
+            html += reflectionFormHtml(r);
+
+        } else {
+
+            const goal = goalsData.find(g => g.id === r.goal_id);
+
+            html += `
+<div class="card-item">
+
+<div class="row1">
+
+<span class="title">
+${escapeHtml(r.prompt)}
+</span>
+
+<div class="card-actions">
+
+<button
+class="icon-mini"
+data-reflection-edit="${r.id}">
+&#9998;
+</button>
+
+<button
+class="icon-mini danger"
+data-reflection-delete="${r.id}">
+&#10005;
+</button>
+
+</div>
+
+</div>
+
+${goal ? `<div class="chip warm" style="margin:8px 0;">🎯 ${escapeHtml(goal.title)}</div>` : ""}
+
+<div class="card-note">
+${escapeHtml(r.answer)}
+</div>
+
+</div>
+`;
+
+        }
+
+    });
+
+    html += `</div>`;
+
+    if (addingReflection) {
+
+        html += `
+<div class="panel-section">
+
+<h3>New reflection</h3>
+
+${reflectionFormHtml(null)}
+
+</div>
+`;
+
+    } else {
+
+        html += `
+<button
+class="btn ghost"
+id="addReflectionBtn">
+
++ New reflection
+
+</button>
+`;
+
+    }
+
+    panelContent.innerHTML = html;
+
+    wireReflectionEvents();
+
+}
+function reflectionFormHtml(item = null) {
+
+    const isNew = item == null;
+
+    const idAttr = isNew ? "new" : item.id;
+
+    return `
+
+<div class="entry-form">
+
+<div class="field">
+
+<label>Goal</label>
+
+<select id="reflection-goal-${idAttr}">
+
+<option value="">None</option>
+
+${goalsData
+    .filter(g => g.status !== "completed")
+    .map(g => `
+<option
+value="${g.id}"
+${item && item.goal_id === g.id ? "selected" : ""}>
+${escapeHtml(g.title)}
+</option>
+`).join("")}
+
+</select>
+
+</div>
+<label>What happened</label>
+
+<input
+type="text"
+id="reflection-prompt-${idAttr}"
+value="${isNew ? "" : escapeHtml(item.prompt)}"
+placeholder="e.g. Goal paused: Run 3x this week">
+
+</div>
+
+<div class="field">
+
+<label>Your reflection</label>
+
+<textarea
+id="reflection-answer-${idAttr}"
+placeholder="Write freely...">${isNew ? "" : escapeHtml(item.answer)}</textarea>
+
+</div>
+
+<div class="form-btns">
+
+<button
+class="btn"
+data-reflection-save="${idAttr}">
+
+${isNew ? "Add" : "Save"}
+
+</button>
+
+<button
+class="btn ghost"
+data-reflection-cancel>
+
+Cancel
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+}
+function wireReflectionEvents() {
+
+    const addBtn = document.getElementById("addReflectionBtn");
+
+    if (addBtn) {
+
+        addBtn.onclick = () => {
+
+            addingReflection = true;
+
+            renderReflectionsPanel();
+
+        };
+
+    }
+
+    document.querySelectorAll("[data-reflection-cancel]").forEach(btn => {
+
+        btn.onclick = () => {
+
+            addingReflection = false;
+
+            editingReflectionId = null;
+
+            renderReflectionsPanel();
+
+        };
+
+    });
+
+    document.querySelectorAll("[data-reflection-edit]").forEach(btn => {
+
+        btn.onclick = () => {
+
+            editingReflectionId = btn.dataset.reflectionEdit;
+
+            addingReflection = false;
+
+            renderReflectionsPanel();
+
+        };
+
+    });
+
+document.querySelectorAll("[data-reflection-delete]").forEach(btn => {
+
+    btn.onclick = async () => {
+
+        if (!confirm("Delete this reflection?"))
+            return;
+
+        const id = btn.dataset.reflectionDelete;
+
+        const { error } = await sb
+            .from("reflections")
+            .delete()
+            .eq("id", id);
+
+        if (error) {
+            alert(error.message);
+            return;
+        }
+
+        await loadReflections();
+
+        renderReflectionsPanel();
+
+    };
+
+});
+    document.querySelectorAll("[data-reflection-save]").forEach(btn => {
+
+    btn.onclick = async () => {
+
+        const id = btn.dataset.reflectionSave;
+
+        const prompt = document
+            .getElementById(`reflection-prompt-${id}`)
+            .value
+            .trim();
+
+        const answer = document
+            .getElementById(`reflection-answer-${id}`)
+            .value
+            .trim();
+
+            const goalId = document.getElementById(`reflection-goal-${id}`).value || null;
+
+
+        if (!prompt || !answer) {
+            alert("Please fill both fields.");
+            return;
+        }
+
+        if (id === "new") {
+
+            const { error } = await sb
+                .from("reflections")
+                .insert({
+                    user_id: currentUser.id,
+                    goal_id: goalId,
+                    prompt: prompt,
+                    answer: answer
+                });
+
+            if (error) {
+                alert(error.message);
+                return;
+            }
+
+            addingReflection = false;
+
+        } else {
+
+            const { error } = await sb
+                .from("reflections")
+.update({
+    goal_id: goalId,
+    prompt: prompt,
+    answer: answer
+})
+                .eq("id", id);
+
+            if (error) {
+                alert(error.message);
+                return;
+            }
+
+            editingReflectionId = null;
+
+        }
+
+        await loadReflections();
+
+        renderReflectionsPanel();
+
+    };
+
+});
+
+}
+/* ============ DECISIONS ============ */
+
+let addingDecision = false;
+let editingDecisionId = null;
+async function loadDecisions() {
+
+    const user = currentUser;
+
+    const { data, error } = await sb
+        .from("decisions")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.log(error);
+        return;
+    }
+
+    moduleStore.decisions = data;
+
+}
+function renderDecisionsPanel() {
+
+    let html = `
+<div class="panel-section">
+<h3>Decision Journal</h3>
+`;
+
+    moduleStore.decisions.forEach(d => {
+
+        if (editingDecisionId === d.id) {
+
+            html += decisionFormHtml(d);
+
+        } else {
+
+            html += `
+<div class="card-item">
+
+<div class="row1">
+
+<span class="title">
+${escapeHtml(d.title)}
+</span>
+
+<div class="chip warm">
+${d.confidence}/10
+</div>
+
+<div class="card-actions">
+
+<button
+class="icon-mini"
+data-decision-edit="${d.id}">
+&#9998;
+</button>
+
+<button
+class="icon-mini danger"
+data-decision-delete="${d.id}">
+&#10005;
+</button>
+
+</div>
+
+</div>
+
+<div class="card-note">
+${escapeHtml(d.context)}
+</div>
+
+${d.review ? `
+<div class="card-note" style="margin-top:8px;">
+Review: ${escapeHtml(d.review)}
+</div>
+` : ""}
+
+</div>
+`;
+
+        }
+
+    });
+
+    html += `</div>`;
+
+    if (addingDecision) {
+
+        html += `
+<div class="panel-section">
+
+<h3>New Decision</h3>
+
+${decisionFormHtml(null)}
+
+</div>
+`;
+
+    } else {
+
+        html += `
+<button
+class="btn ghost"
+id="addDecisionBtn">
+
++ Log a decision
+
+</button>
+`;
+
+    }
+
+    panelContent.innerHTML = html;
+
+    wireDecisionEvents();
+
+}
+function decisionFormHtml(item) {
+
+    const isNew = !item;
+    const id = isNew ? "new" : item.id;
+
+    return `
+<div class="entry-form">
+
+<div class="field">
+
+<label>Decision</label>
+
+<input
+id="decision-title-${id}"
+type="text"
+value="${isNew ? "" : escapeHtml(item.title)}">
+
+</div>
+
+<div class="field">
+
+<label>Context</label>
+
+<textarea
+id="decision-context-${id}">${isNew ? "" : escapeHtml(item.context)}</textarea>
+
+</div>
+
+<div class="field">
+
+<label>Confidence (0-10)</label>
+
+<input
+id="decision-confidence-${id}"
+type="number"
+min="0"
+max="10"
+value="${isNew ? "" : item.confidence}">
+
+</div>
+
+<div class="field">
+
+<label>Review Date</label>
+
+<input
+id="decision-review-${id}"
+type="text"
+value="${isNew ? "" : escapeHtml(item.review || "")}">
+
+</div>
+
+<div class="form-btns">
+
+<button
+class="btn"
+data-decision-save="${id}">
+
+${isNew ? "Add" : "Save"}
+
+</button>
+
+<button
+class="btn ghost"
+data-decision-cancel>
+
+Cancel
+
+</button>
+
+</div>
+
+</div>
+`;
+
+}
+async function wireDecisionEvents() {
+
+    const addBtn = document.getElementById("addDecisionBtn");
+
+    if (addBtn) {
+
+        addBtn.onclick = () => {
+
+            addingDecision = true;
+
+            renderDecisionsPanel();
+
+        };
+
+    }
+
+    document.querySelectorAll("[data-decision-cancel]").forEach(btn => {
+
+        btn.onclick = () => {
+
+            addingDecision = false;
+            editingDecisionId = null;
+
+            renderDecisionsPanel();
+
+        };
+
+    });
+
+    document.querySelectorAll("[data-decision-edit]").forEach(btn => {
+
+        btn.onclick = () => {
+
+            editingDecisionId = btn.dataset.decisionEdit;
+
+            addingDecision = false;
+
+            renderDecisionsPanel();
+
+        };
+
+    });
+
+    document.querySelectorAll("[data-decision-delete]").forEach(btn => {
+
+        btn.onclick = async () => {
+
+            if (!confirm("Delete this decision?"))
+                return;
+
+            const id = btn.dataset.decisionDelete;
+
+            const { error } = await sb
+                .from("decisions")
+                .delete()
+                .eq("id", id);
+
+            if (error) {
+                alert(error.message);
+                return;
+            }
+
+            await loadDecisions();
+
+            renderDecisionsPanel();
+
+        };
+
+    });
+
+    document.querySelectorAll("[data-decision-save]").forEach(btn => {
+
+        btn.onclick = async () => {
+
+            const id = btn.dataset.decisionSave;
+
+            const title = document
+                .getElementById(`decision-title-${id}`)
+                .value
+                .trim();
+
+            const context = document
+                .getElementById(`decision-context-${id}`)
+                .value
+                .trim();
+
+            const confidence = parseInt(
+                document.getElementById(`decision-confidence-${id}`).value
+            ) || 0;
+
+            const review = document
+                .getElementById(`decision-review-${id}`)
+                .value
+                .trim();
+
+            if (!title) {
+                alert("Please enter a decision.");
+                return;
+            }
+
+            if (id === "new") {
+
+                const { error } = await sb
+                    .from("decisions")
+                    .insert({
+                        user_id: currentUser.id,
+                        title,
+                        context,
+                        confidence,
+                        review
+                    });
+
+                if (error) {
+                    alert(error.message);
+                    return;
+                }
+
+                addingDecision = false;
+
+            } else {
+
+                const { error } = await sb
+                    .from("decisions")
+                    .update({
+                        title,
+                        context,
+                        confidence,
+                        review
+                    })
+                    .eq("id", id);
+
+                if (error) {
+                    alert(error.message);
+                    return;
+                }
+
+                editingDecisionId = null;
+
+            }
+
+            await loadDecisions();
+
+            renderDecisionsPanel();
+
+        };
+
+    });
+
+}
+/* ============ ACHIEVEMENT VAULT ============ */
+
+let addingVault = false;
+let editingVaultId = null;
+async function loadVault() {
+
+    const { data, error } = await sb
+.from("achievements")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.log(error);
+        return;
+    }
+
+    moduleStore.vault = data;
+
+}
+function renderVaultPanel() {
+
+    let html = `
+<div class="panel-section">
+<h3>Achievement Vault</h3>
+`;
+
+    moduleStore.vault.forEach(v => {
+
+        if (editingVaultId === v.id) {
+
+            html += vaultFormHtml(v);
+
+        } else {
+
+            html += `
+<div class="card-item">
+
+<div class="row1">
+
+<span class="title">
+🏆 ${escapeHtml(v.title)}
+</span>
+
+<div class="card-actions">
+
+<button
+class="icon-mini"
+data-vault-edit="${v.id}">
+&#9998;
+</button>
+
+<button
+class="icon-mini danger"
+data-vault-delete="${v.id}">
+&#10005;
+</button>
+
+</div>
+
+</div>
+
+<div class="card-note">
+${escapeHtml(v.note)}
+</div>
+
+</div>
+`;
+
+        }
+
+    });
+
+    html += `</div>`;
+
+    if (addingVault) {
+
+        html += `
+<div class="panel-section">
+
+<h3>New Achievement</h3>
+
+${vaultFormHtml(null)}
+
+</div>
+`;
+
+    } else {
+
+        html += `
+<button
+class="btn ghost"
+id="addVaultBtn">
+
++ New Achievement
+
+</button>
+`;
+
+    }
+
+    panelContent.innerHTML = html;
+
+    wireVaultEvents();
+
+}
+function vaultFormHtml(item) {
+
+    const isNew = !item;
+    const id = isNew ? "new" : item.id;
+
+    return `
+<div class="entry-form">
+
+<div class="field">
+
+<label>Title</label>
+
+<input
+id="vault-title-${id}"
+type="text"
+value="${isNew ? "" : escapeHtml(item.title)}">
+
+</div>
+
+<div class="field">
+
+<label>Why it mattered</label>
+
+<textarea
+id="vault-note-${id}">${isNew ? "" : escapeHtml(item.note)}</textarea>
+
+</div>
+
+<div class="form-btns">
+
+<button
+class="btn"
+data-vault-save="${id}">
+
+${isNew ? "Add" : "Save"}
+
+</button>
+
+<button
+class="btn ghost"
+data-vault-cancel>
+
+Cancel
+
+</button>
+
+</div>
+
+</div>
+`;
+
+}
+async function wireVaultEvents() {
+
+    const addBtn = document.getElementById("addVaultBtn");
+
+    if (addBtn) {
+        addBtn.onclick = () => {
+            addingVault = true;
+            renderVaultPanel();
+        };
+    }
+
+    document.querySelectorAll("[data-vault-cancel]").forEach(btn => {
+        btn.onclick = () => {
+            addingVault = false;
+            editingVaultId = null;
+            renderVaultPanel();
+        };
+    });
+
+    document.querySelectorAll("[data-vault-edit]").forEach(btn => {
+        btn.onclick = () => {
+            editingVaultId = btn.dataset.vaultEdit;
+            addingVault = false;
+            renderVaultPanel();
+        };
+    });
+
+    document.querySelectorAll("[data-vault-delete]").forEach(btn => {
+        btn.onclick = async () => {
+
+            if (!confirm("Delete this achievement?"))
+                return;
+
+            const id = btn.dataset.vaultDelete;
+
+            const { error } = await sb
+.from("achievements")
+                .delete()
+                .eq("id", id);
+
+            if (error) {
+                alert(error.message);
+                return;
+            }
+
+            await loadVault();
+
+            renderVaultPanel();
+
+        };
+    });
+
+    document.querySelectorAll("[data-vault-save]").forEach(btn => {
+        btn.onclick = async () => {
+
+            const id = btn.dataset.vaultSave;
+
+            const title = document
+                .getElementById(`vault-title-${id}`)
+                .value
+                .trim();
+
+            const note = document
+                .getElementById(`vault-note-${id}`)
+                .value
+                .trim();
+
+            if (!title) {
+                alert("Please enter a title.");
+                return;
+            }
+
+            if (id === "new") {
+
+                const { error } = await sb
+.from("achievements")
+                    .insert({
+                        user_id: currentUser.id,
+                        title,
+                        note
+                    });
+
+                if (error) {
+                    alert(error.message);
+                    return;
+                }
+
+                addingVault = false;
+
+            } else {
+
+                const { error } = await sb
+.from("achievements")
+                    .update({
+                        title,
+                        note
+                    })
+                    .eq("id", id);
+
+                if (error) {
+                    alert(error.message);
+                    return;
+                }
+
+                editingVaultId = null;
+
+            }
+
+            await loadVault();
+
+            renderVaultPanel();
+
+        };
+    });
+
+}
+
+
+    /* ============ MENTOR ============ */
+function renderMentorPanel() {
+  const options = ['Supportive', 'Balanced', 'Strict', 'Reflective', 'Practical'];
+  const chips = options.map(o => `<div class="pill ${o === mentorPersonality ? 'active' : ''}" data-mentor="${o}">${o}</div>`).join('');
+  panelContent.innerHTML = `
+    <div class="panel-section"><h3>Personality</h3><div class="pill-row">${chips}</div>
+      <div class="card-note">Currently set to <strong>${mentorPersonality}</strong>. This shapes the tone of insights across Compass and your reflections.</div></div>
+    <div class="panel-section"><h3>This week</h3><div class="card-item"><span class="card-note">Three of your last four paused goals were paused in the evening. Your mornings hold up — your evenings don't. Worth protecting them differently.</span></div></div>`;
+  panelContent.querySelectorAll('[data-mentor]').forEach(el => el.addEventListener('click', () => { mentorPersonality = el.dataset.mentor; renderMentorPanel(); }));
+}
+
+/* ============ SETTINGS ============ */
+function renderSettingsPanel() {
+  const catChips = categories.map(c => `<span class="chip cat-chip">${escapeHtml(c)} <span class="x" data-catdelete="${escapeHtml(c)}">&times;</span></span>`).join('');
+  panelContent.innerHTML = `
+    <div class="panel-section"><h3>Notifications</h3>
+      <div class="card-item"><div class="row1"><span class="title">Daily nudge</span><div class="toggle-switch ${notificationsOn ? 'on' : ''}" id="notifToggle"><div class="toggle-*****"></div></div></div>
+      <div class="card-note">Off by default — ToSummit doesn't chase you. Turn on only if you want a gentle daily check-in. (Schedule reminders are separate — see the Schedule tab.)</div></div></div>
+    <div class="panel-section"><h3>Goal categories</h3>
+      <div class="card-item"><div>${catChips}</div>
+        <div class="form-row" style="margin-top:10px;"><input type="text" id="newCatInput" placeholder="New category name" style="flex:1;"><button class="btn" id="addCatBtn" style="margin-top:0;">Add</button></div>
+      </div></div>
+    <div class="panel-section"><h3>AI provider</h3><div class="card-item"><span class="card-note">Using ToSummit's built-in mentor. Bring your own API key (OpenAI, Claude, Gemini) — coming with the backend.</span></div></div>
+    <div class="panel-section"><h3>Danger zone</h3><button class="btn ghost" id="resetBtn" style="border-color:var(--danger); color:var(--danger);">Reset all progress</button></div>`;
+  document.getElementById('notifToggle').addEventListener('click', () => { notificationsOn = !notificationsOn; renderSettingsPanel(); });
+  document.getElementById('addCatBtn').addEventListener('click', () => { const val = document.getElementById('newCatInput').value.trim(); if (val && !categories.includes(val)) { categories.push(val); renderSettingsPanel(); } });
+  panelContent.querySelectorAll('[data-catdelete]').forEach(el => el.addEventListener('click', () => { categories = categories.filter(c => c !== el.dataset.catdelete); renderSettingsPanel(); }));
+  document.getElementById('resetBtn').addEventListener('click', () => { if (confirm("Reset all goals, reflections, decisions, lessons, challenges, capsules, schedule, notes and achievements back to the starting sample data? This can't be undone.")) resetProgress(); });
+}
+
+function resetProgress() {
+  goalsData = JSON.parse(JSON.stringify(DEFAULT_GOALS));
+  moduleStore = JSON.parse(JSON.stringify(DEFAULT_STORE));
+  categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+  challengesData = JSON.parse(JSON.stringify(DEFAULT_CHALLENGES));
+  capsulesData = JSON.parse(JSON.stringify(DEFAULT_CAPSULES));
+  scheduleData = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+  notesData = JSON.parse(JSON.stringify(DEFAULT_NOTES));
+  idCounters = { goals: 4, reflections: 2, decisions: 2, lessons: 4, vault: 4, challenges: 2, capsules: 3, schedule: 3, notes: 2 };
+  notificationsOn = false; mentorPersonality = 'Balanced';
+  editingGoalId = null; addingGoal = false; goalsView = 'active'; selectedGoalsDay = null;
+  editingGeneric = { module: null, id: null }; addingGeneric = null;
+  capsulePassword = null; capsuleUnlockedSession = false; capsuleRecoveryActive = false; showChangeCapsulePw = false;
+  selectedScheduleDay = null; analyticsView = 'overview';
+  renderSettingsPanel(); renderCompassStrip();
+}
+
+/* ============ CHALLENGES ============ */
+let editingChallengeId = null;
+let addingChallenge = false;
+
+function renderChallengesPanel() {
+  let html = '<div class="panel-section"><h3>Active challenges</h3>';
+  if (!challengesData.length) html += '<div class="card-note">No challenges yet — start one below.</div>';
+  challengesData.forEach(c => {
+    if (editingChallengeId === c.id) { html += challengeFormHtml(c); }
+    else {
+      const pct = Math.min(100, Math.round((c.daysCompleted / c.duration) * 100));
+      const done = c.daysCompleted >= c.duration;
+      html += `
+        <div class="card-item"><div class="row1"><span class="title">${escapeHtml(c.title)}</span>
+          <div class="card-actions"><span class="chip ${categoryChipClass[c.category] || ''}">${escapeHtml(c.category || 'General')}</span>
+          <button class="icon-mini" data-chedit="${c.id}" title="Edit">&#9998;</button><button class="icon-mini danger" data-chdelete="${c.id}" title="Delete">&#10005;</button></div></div>
+          <div class="card-note">Day ${c.daysCompleted} of ${c.duration}${c.notes ? ' — ' + escapeHtml(c.notes) : ''}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:var(--gold);"></div></div>
+          <button class="btn ghost" data-chmark="${c.id}" style="margin-top:10px;" ${done ? 'disabled' : ''}>${done ? 'Completed &#127942;' : '+ Mark today done'}</button>
+        </div>`;
+    }
+  });
+  html += '</div>';
+  if (addingChallenge) html += '<div class="panel-section"><h3>New challenge</h3>' + challengeFormHtml(null) + '</div>';
+  else html += `<button class="btn ghost" id="addChallengeBtn">+ Start a challenge</button>`;
+  panelContent.innerHTML = html;
+  wireChallengesEvents();
+}
+
+function challengeFormHtml(c) {
+  const isNew = !c;
+  const idAttr = isNew ? 'new' : c.id;
+  const catOptions = categories.map(cat => `<option ${!isNew && c.category === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`).join('');
+  return `
+    <div class="entry-form">
+      <div class="field"><label>Title</label><input type="text" id="chf-title-${idAttr}" value="${isNew ? '' : escapeHtml(c.title)}" placeholder="e.g. 100 days of writing"></div>
+      <div class="form-row"><div class="field"><label>Duration (days)</label><input type="number" id="chf-duration-${idAttr}" value="${isNew ? 100 : c.duration}" min="1"></div>
+      <div class="field"><label>Category</label><select id="chf-category-${idAttr}">${catOptions}</select></div></div>
+      <div class="field"><label>Why this challenge</label><input type="text" id="chf-notes-${idAttr}" value="${isNew ? '' : escapeHtml(c.notes || '')}" placeholder="optional"></div>
+      <div class="form-btns"><button class="btn" data-chsave="${idAttr}">${isNew ? 'Start' : 'Save'}</button><button class="btn ghost" data-chcancel="${idAttr}">Cancel</button></div>
+    </div>`;
+}
+
+function wireChallengesEvents() {
+  const addBtn = document.getElementById('addChallengeBtn');
+  if (addBtn) addBtn.addEventListener('click', () => { addingChallenge = true; renderChallengesPanel(); });
+  panelContent.querySelectorAll('[data-chedit]').forEach(b => b.addEventListener('click', () => { editingChallengeId = parseInt(b.dataset.chedit); addingChallenge = false; renderChallengesPanel(); }));
+  panelContent.querySelectorAll('[data-chdelete]').forEach(b => b.addEventListener('click', () => { challengesData = challengesData.filter(c => c.id !== parseInt(b.dataset.chdelete)); renderChallengesPanel(); }));
+  panelContent.querySelectorAll('[data-chcancel]').forEach(b => b.addEventListener('click', () => { editingChallengeId = null; addingChallenge = false; renderChallengesPanel(); }));
+  panelContent.querySelectorAll('[data-chmark]').forEach(b => b.addEventListener('click', () => { const c = challengesData.find(x => x.id === parseInt(b.dataset.chmark)); if (c && c.daysCompleted < c.duration) c.daysCompleted++; renderChallengesPanel(); }));
+  panelContent.querySelectorAll('[data-chsave]').forEach(b => {
+    b.addEventListener('click', () => {
+      const idAttr = b.dataset.chsave;
+      const title = document.getElementById(`chf-title-${idAttr}`).value.trim();
+      if (!title) return;
+      const duration = parseInt(document.getElementById(`chf-duration-${idAttr}`).value) || 100;
+      const category = document.getElementById(`chf-category-${idAttr}`).value;
+      const notes = document.getElementById(`chf-notes-${idAttr}`).value.trim();
+      if (idAttr === 'new') { challengesData.push({ id: idCounters.challenges++, title, duration, category, notes, daysCompleted: 0 }); addingChallenge = false; }
+      else { const c = challengesData.find(x => x.id === parseInt(idAttr)); Object.assign(c, { title, duration, category, notes }); editingChallengeId = null; }
+      renderChallengesPanel();
+    });
+  });
+}
+
+/* ============ TIME CAPSULE ============ */
+let capsulePassword = null;
+let capsuleUnlockedSession = false;
+let capsuleRecoveryActive = false;
+let capsuleRecoveryCode = null;
+let capsuleError = '';
+let editingCapsuleId = null;
+let addingCapsule = false;
+let showChangeCapsulePw = false;
+
+function isCapsuleLetterUnlocked(c) { if (!c.unlockDate) return true; return c.unlockDate <= todayStr(); }
+
+function renderCapsulePanel() {
+  if (!capsulePassword) { renderCapsuleSetPassword(); return; }
+  if (!capsuleUnlockedSession) { renderCapsuleGate(); return; }
+  renderCapsuleUnlocked();
+}
+
+function renderCapsuleSetPassword() {
+  panelContent.innerHTML = `
+    <div class="panel-section"><h3>Set a password</h3>
+      <div class="prompt-box"><p>Your time capsule locks behind a password only you know. Choose one now — you can change it later, and recover it through your email or phone if you forget.</p>
+        <input type="text" id="capPw1" placeholder="Choose a password">
+        <input type="text" id="capPw2" placeholder="Confirm password" style="margin-top:8px;">
+        <button class="btn" id="capSetPwBtn" style="width:100%;">Lock it in</button>
+        ${capsuleError ? `<div class="card-note" style="color:var(--danger); margin-top:8px;">${escapeHtml(capsuleError)}</div>` : ''}
+      </div></div>`;
+  document.getElementById('capSetPwBtn').addEventListener('click', () => {
+    const p1 = document.getElementById('capPw1').value; const p2 = document.getElementById('capPw2').value;
+    if (!p1 || p1.length < 4) { capsuleError = 'Use at least 4 characters.'; renderCapsulePanel(); return; }
+    if (p1 !== p2) { capsuleError = "Passwords don't match."; renderCapsulePanel(); return; }
+    capsulePassword = p1; capsuleUnlockedSession = true; capsuleError = ''; renderCapsulePanel();
+  });
+}
+
+function renderCapsuleGate() {
+  panelContent.innerHTML = `
+    <div class="panel-section"><h3>Locked</h3>
+      <div class="prompt-box"><p>Enter your password to open the capsule.</p>
+        <input type="text" id="capPwEnter" placeholder="Password">
+        <button class="btn" id="capUnlockBtn" style="width:100%;">Unlock</button>
+        ${capsuleError ? `<div class="card-note" style="color:var(--danger); margin-top:8px;">${escapeHtml(capsuleError)}</div>` : ''}
+        <div class="card-note" style="margin-top:14px; cursor:pointer; text-decoration:underline;" id="capForgotLink">Forgot your password?</div>
+      </div></div>
+    ${capsuleRecoveryActive ? renderCapsuleRecoveryHtml() : ''}`;
+  document.getElementById('capUnlockBtn').addEventListener('click', () => {
+    const val = document.getElementById('capPwEnter').value;
+    if (val === capsulePassword) { capsuleUnlockedSession = true; capsuleError = ''; renderCapsulePanel(); }
+    else { capsuleError = 'That password is incorrect.'; renderCapsulePanel(); }
+  });
+  document.getElementById('capForgotLink').addEventListener('click', () => { capsuleRecoveryActive = true; capsuleRecoveryCode = String(Math.floor(1000 + Math.random() * 9000)); renderCapsulePanel(); });
+  if (capsuleRecoveryActive) wireCapsuleRecovery();
+}
+
+function renderCapsuleRecoveryHtml() {
+  return `
+    <div class="panel-section"><h3>Recover password</h3>
+      <div class="prompt-box"><p>In a live version, a code would be sent to your email or phone on file. Since this is a prototype, here's your simulated code: <strong class="mono">${capsuleRecoveryCode}</strong></p>
+        <input type="text" id="capRecoveryCode" placeholder="Enter recovery code">
+        <input type="text" id="capNewPw" placeholder="New password" style="margin-top:8px;">
+        <button class="btn" id="capRecoverBtn" style="width:100%;">Reset password</button>
+        ${capsuleError ? `<div class="card-note" style="color:var(--danger); margin-top:8px;">${escapeHtml(capsuleError)}</div>` : ''}
+      </div></div>`;
+}
+function wireCapsuleRecovery() {
+  document.getElementById('capRecoverBtn').addEventListener('click', () => {
+    const code = document.getElementById('capRecoveryCode').value.trim();
+    const newPw = document.getElementById('capNewPw').value;
+    if (code !== capsuleRecoveryCode) { capsuleError = 'That code is incorrect.'; renderCapsulePanel(); return; }
+    if (!newPw || newPw.length < 4) { capsuleError = 'Use at least 4 characters.'; renderCapsulePanel(); return; }
+    capsulePassword = newPw; capsuleUnlockedSession = true; capsuleRecoveryActive = false; capsuleError = ''; renderCapsulePanel();
+  });
+}
+
+function renderCapsuleUnlocked() {
+  let html = '<div class="panel-section"><h3>Your letters</h3>';
+  if (!capsulesData.length) html += '<div class="card-note">Nothing written yet.</div>';
+  capsulesData.forEach(c => {
+    if (editingCapsuleId === c.id) { html += capsuleFormHtml(c); }
+    else {
+      const unlocked = isCapsuleLetterUnlocked(c);
+      html += `
+        <div class="card-item"><div class="row1"><span class="title">${escapeHtml(c.title)}</span>
+          <div class="card-actions"><button class="icon-mini" data-capedit="${c.id}" title="Edit">&#9998;</button><button class="icon-mini danger" data-capdelete="${c.id}" title="Delete">&#10005;</button></div></div>
+          ${unlocked ? `<div class="card-note">${escapeHtml(c.message)}</div><div class="card-note" style="margin-top:6px; font-size:11px;">Written ${escapeHtml(c.createdDate)}</div>` : `<div class="card-note">&#128274; Sealed until ${formatDateLabel(c.unlockDate)}</div>`}
+        </div>`;
+    }
+  });
+  html += '</div>';
+  if (addingCapsule) html += '<div class="panel-section"><h3>New letter</h3>' + capsuleFormHtml(null) + '</div>';
+  else html += '<button class="btn ghost" id="addCapsuleBtn">+ Write a letter</button>';
+  html += `
+    <div class="panel-section" style="margin-top:24px;"><h3>Security</h3>
+      <div class="card-item"><div class="row1"><span class="title">Change password</span><span class="chip" style="cursor:pointer;" id="toggleChangePw">${showChangeCapsulePw ? 'Hide' : 'Show'}</span></div>
+        ${showChangeCapsulePw ? `
+          <input type="text" id="capOldPw" placeholder="Current password" style="margin-top:8px;">
+          <input type="text" id="capNewPw2" placeholder="New password" style="margin-top:8px;">
+          <button class="btn" id="capChangePwBtn" style="width:100%;">Update password</button>
+          ${capsuleError ? `<div class="card-note" style="color:var(--danger); margin-top:8px;">${escapeHtml(capsuleError)}</div>` : ''}` : ''}
+      </div></div>`;
+  panelContent.innerHTML = html;
+  wireCapsuleEvents();
+}
+
+function capsuleFormHtml(c) {
+  const isNew = !c;
+  const idAttr = isNew ? 'new' : c.id;
+  return `
+    <div class="entry-form">
+      <div class="field"><label>Title</label><input type="text" id="capf-title-${idAttr}" value="${isNew ? '' : escapeHtml(c.title)}" placeholder="Who or what is this for?"></div>
+      <div class="field"><label>Message</label><textarea id="capf-message-${idAttr}" placeholder="Write to your future self...">${isNew ? '' : escapeHtml(c.message)}</textarea></div>
+      <div class="field"><label>Unlock date (blank = unlocked now)</label><input type="date" id="capf-unlockdate-${idAttr}" value="${isNew ? '' : (c.unlockDate || '')}"></div>
+      <div class="form-btns"><button class="btn" data-capsave="${idAttr}">${isNew ? 'Seal it' : 'Save'}</button><button class="btn ghost" data-capcancel="${idAttr}">Cancel</button></div>
+    </div>`;
+}
+
+function wireCapsuleEvents() {
+  const addBtn = document.getElementById('addCapsuleBtn');
+  if (addBtn) addBtn.addEventListener('click', () => { addingCapsule = true; renderCapsulePanel(); });
+  panelContent.querySelectorAll('[data-capedit]').forEach(b => b.addEventListener('click', () => { editingCapsuleId = parseInt(b.dataset.capedit); addingCapsule = false; renderCapsulePanel(); }));
+  panelContent.querySelectorAll('[data-capdelete]').forEach(b => b.addEventListener('click', () => { capsulesData = capsulesData.filter(c => c.id !== parseInt(b.dataset.capdelete)); renderCapsulePanel(); }));
+  panelContent.querySelectorAll('[data-capcancel]').forEach(b => b.addEventListener('click', () => { editingCapsuleId = null; addingCapsule = false; renderCapsulePanel(); }));
+  panelContent.querySelectorAll('[data-capsave]').forEach(b => {
+    b.addEventListener('click', () => {
+      const idAttr = b.dataset.capsave;
+      const title = document.getElementById(`capf-title-${idAttr}`).value.trim();
+      const message = document.getElementById(`capf-message-${idAttr}`).value.trim();
+      if (!title || !message) return;
+      const unlockDate = document.getElementById(`capf-unlockdate-${idAttr}`).value;
+      if (idAttr === 'new') { capsulesData.push({ id: idCounters.capsules++, title, message, unlockDate, createdDate: formatDateLabel(todayStr()) }); addingCapsule = false; }
+      else { const c = capsulesData.find(x => x.id === parseInt(idAttr)); Object.assign(c, { title, message, unlockDate }); editingCapsuleId = null; }
+      renderCapsulePanel();
+    });
+  });
+  const toggleBtn = document.getElementById('toggleChangePw');
+  if (toggleBtn) toggleBtn.addEventListener('click', () => { showChangeCapsulePw = !showChangeCapsulePw; capsuleError = ''; renderCapsulePanel(); });
+  const changeBtn = document.getElementById('capChangePwBtn');
+  if (changeBtn) changeBtn.addEventListener('click', () => {
+    const oldPw = document.getElementById('capOldPw').value; const newPw = document.getElementById('capNewPw2').value;
+    if (oldPw !== capsulePassword) { capsuleError = 'Current password is incorrect.'; renderCapsulePanel(); return; }
+    if (!newPw || newPw.length < 4) { capsuleError = 'Use at least 4 characters.'; renderCapsulePanel(); return; }
+    capsulePassword = newPw; showChangeCapsulePw = false; capsuleError = ''; renderCapsulePanel();
+  });
+}
+
+/* ============ SCHEDULE ============ */
+let editingScheduleId = null;
+let addingSchedule = false;
+let scheduleCalMonth = new Date();
+let selectedScheduleDay = null;
+
+function renderSchedulePanel() {
+  const marked = new Set(scheduleData.map(s => s.date));
+  let html = `<div class="panel-section"><h3>Calendar</h3>${buildCalendarGrid('schedule', scheduleCalMonth, marked, selectedScheduleDay)}
+    ${selectedScheduleDay ? `<div style="margin-top:8px;"><button class="btn ghost" id="clearScheduleDay" style="margin-top:0;">Show all upcoming</button></div>` : ''}</div>`;
+
+  let list = scheduleData.slice();
+  const shown = selectedScheduleDay ? list.filter(s => s.date === selectedScheduleDay) : list.filter(s => s.date >= todayStr()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 10);
+  html += `<div class="panel-section"><h3>${selectedScheduleDay ? formatDateLabel(selectedScheduleDay) : 'Upcoming'}</h3>`;
+  if (!shown.length) html += '<div class="card-note">Nothing here yet.</div>';
+  shown.forEach(s => {
+    if (editingScheduleId === s.id) { html += scheduleFormHtml(s); }
+    else {
+      html += `
+        <div class="card-item"><div class="row1"><span class="title">${escapeHtml(s.title)}</span>
+          <div class="card-actions"><span class="chip ${s.type === 'Birthday' ? 'warm' : ''}">${escapeHtml(s.type)}</span>
+          <button class="icon-mini" data-sedit="${s.id}" title="Edit">&#9998;</button><button class="icon-mini danger" data-sdelete="${s.id}" title="Delete">&#10005;</button></div></div>
+          <div class="card-note">${formatDateLabel(s.date)}${s.time ? ' at ' + escapeHtml(s.time) : ''}${s.note ? ' — ' + escapeHtml(s.note) : ''}</div>
+          <div class="row1" style="margin-top:8px;"><span class="card-note" style="font-size:11.5px;">Reminder ${s.reminderOn ? 'on' : 'off'} — independent of general notifications</span>
+          <div class="toggle-switch ${s.reminderOn ? 'on' : ''}" data-sremind="${s.id}"><div class="toggle-*****"></div></div></div>
+        </div>`;
+    }
+  });
+  html += '</div>';
+  if (addingSchedule) html += '<div class="panel-section"><h3>New item</h3>' + scheduleFormHtml(null) + '</div>';
+  else html += '<button class="btn ghost" id="addScheduleBtn">+ Add task, meeting or date</button>';
+
+  panelContent.innerHTML = html;
+  wireCalendarEvents('schedule', (delta) => { scheduleCalMonth.setMonth(scheduleCalMonth.getMonth() + delta); renderSchedulePanel(); }, (dateStr) => { selectedScheduleDay = dateStr; renderSchedulePanel(); });
+  const clearBtn = document.getElementById('clearScheduleDay');
+  if (clearBtn) clearBtn.addEventListener('click', () => { selectedScheduleDay = null; renderSchedulePanel(); });
+  wireScheduleEvents();
+}
+
+function scheduleFormHtml(s) {
+  const isNew = !s;
+  const idAttr = isNew ? 'new' : s.id;
+  const types = ['Task', 'Meeting', 'Event', 'Birthday'];
+  return `
+    <div class="entry-form">
+      <div class="field"><label>Title</label><input type="text" id="sf-title-${idAttr}" value="${isNew ? '' : escapeHtml(s.title)}" placeholder="e.g. Dentist appointment"></div>
+      <div class="form-row"><div class="field"><label>Type</label><select id="sf-type-${idAttr}">${types.map(t => `<option ${!isNew && s.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="field"><label>Date</label><input type="date" id="sf-date-${idAttr}" value="${isNew ? todayStr() : s.date}"></div></div>
+      <div class="form-row"><div class="field"><label>Time (optional)</label><input type="text" id="sf-time-${idAttr}" value="${isNew ? '' : escapeHtml(s.time || '')}" placeholder="e.g. 2:00 PM"></div>
+      <div class="field"><label>Note</label><input type="text" id="sf-note-${idAttr}" value="${isNew ? '' : escapeHtml(s.note || '')}" placeholder="optional"></div></div>
+      <div class="form-btns"><button class="btn" data-ssave="${idAttr}">${isNew ? 'Add' : 'Save'}</button><button class="btn ghost" data-scancel="${idAttr}">Cancel</button></div>
+    </div>`;
+}
+
+function wireScheduleEvents() {
+  const addBtn = document.getElementById('addScheduleBtn');
+  if (addBtn) addBtn.addEventListener('click', () => { addingSchedule = true; renderSchedulePanel(); });
+  panelContent.querySelectorAll('[data-sedit]').forEach(b => b.addEventListener('click', () => { editingScheduleId = parseInt(b.dataset.sedit); addingSchedule = false; renderSchedulePanel(); }));
+  panelContent.querySelectorAll('[data-sdelete]').forEach(b => b.addEventListener('click', () => { scheduleData = scheduleData.filter(s => s.id !== parseInt(b.dataset.sdelete)); renderSchedulePanel(); renderCompassStrip(); }));
+  panelContent.querySelectorAll('[data-scancel]').forEach(b => b.addEventListener('click', () => { editingScheduleId = null; addingSchedule = false; renderSchedulePanel(); }));
+  panelContent.querySelectorAll('[data-sremind]').forEach(b => b.addEventListener('click', () => { const item = scheduleData.find(s => s.id === parseInt(b.dataset.sremind)); item.reminderOn = !item.reminderOn; renderSchedulePanel(); }));
+  panelContent.querySelectorAll('[data-ssave]').forEach(b => {
+    b.addEventListener('click', () => {
+      const idAttr = b.dataset.ssave;
+      const title = document.getElementById(`sf-title-${idAttr}`).value.trim();
+      if (!title) return;
+      const type = document.getElementById(`sf-type-${idAttr}`).value;
+      const date = document.getElementById(`sf-date-${idAttr}`).value || todayStr();
+      const time = document.getElementById(`sf-time-${idAttr}`).value.trim();
+      const note = document.getElementById(`sf-note-${idAttr}`).value.trim();
+      if (idAttr === 'new') { scheduleData.push({ id: idCounters.schedule++, title, type, date, time, note, reminderOn: true }); addingSchedule = false; }
+      else { const item = scheduleData.find(s => s.id === parseInt(idAttr)); Object.assign(item, { title, type, date, time, note }); editingScheduleId = null; }
+      renderSchedulePanel(); renderCompassStrip();
+    });
+  });
+}
+
+/* ============ NOTES FOR SELF ============ */
+let editingNoteId = null;
+let addingNote = false;
+
+async function loadNotes() {
+
+    if (!currentUser) return;
+
+    const { data, error } = await sb
+        .from("notes_self")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    notesData = data || [];
+
+}
+
+function renderNotesPanel() {
+  let html = '<div class="panel-section"><h3>Notes for self</h3>';
+  if (!notesData.length) html += '<div class="card-note">Nothing written yet.</div>';
+  notesData.forEach(n => {
+    if (editingNoteId === n.id) { html += noteFormHtml(n); }
+    else {
+      html += `
+        <div class="card-item"><div class="row1"><span class="title">${escapeHtml(n.title)}</span>
+          <div class="card-actions"><span class="chip">${new Date(n.created_at).toLocaleDateString()}</span>
+          <button class="icon-mini" data-noteedit="${n.id}" title="Edit">&#9998;</button><button class="icon-mini danger" data-notedelete="${n.id}" title="Delete">&#10005;</button></div></div>
+          <div class="card-note">${n.content}</div>
+          ${n.audio_url ? `<audio controls src="${n.audio_url}" style="width:100%; margin-top:8px;"></audio>` : ''}
+        </div>`;
+    }
+  });
+  html += '</div>';
+  if (addingNote) html += '<div class="panel-section"><h3>New note</h3>' + noteFormHtml(null) + '</div>';
+  else html += `<div style="display:flex; gap:8px;"><button class="btn ghost" id="addNoteBtn" style="flex:1;">+ New note</button><button class="btn ${isRecordingNote ? '' : 'ghost'}" id="voiceNoteBtn" style="flex:1;">${isRecordingNote ? '<span class="rec-indicator"></span>Stop' : '&#127908; Voice note'}</button></div>`;
+  panelContent.innerHTML = html;
+  wireNotesEvents();
+}
+function noteFormHtml(n) {
+  const isNew = !n;
+  const idAttr = isNew ? 'new' : n.id;
+  return `
+    <div class="entry-form">
+      <div class="field"><label>Title</label><input type="text" id="nf-title-${idAttr}" value="${isNew ? '' : escapeHtml(n.title)}" placeholder="Give it a short title"></div>
+<div class="field">
+
+<label>Write</label>
+
+<div class="editor-toolbar">
+
+<button type="button" onclick="formatNote('bold')"><b>B</b></button>
+
+<button type="button" onclick="formatNote('italic')"><i>I</i></button>
+
+<button type="button" onclick="formatNote('insertUnorderedList')">• </button>
+
+<button type="button" onclick="formatNote('insertOrderedList')">1. </button>
+
+</div>
+
+<div
+id="nf-content-${idAttr}"
+class="note-editor"
+contenteditable="true"
+data-placeholder="What's on your mind?"
+>${isNew ? "<br>" : (n.content || "")}</div>
+
+      <div class="form-btns"><button class="btn" data-nsave="${idAttr}">${isNew ? 'Save note' : 'Save'}</button><button class="btn ghost" data-ncancel="${idAttr}">Cancel</button></div>
+    </div>`;
+}
+
+function wireNotesEvents() {
+  const addBtn = document.getElementById('addNoteBtn');
+  if (addBtn) addBtn.addEventListener('click', () => { addingNote = true; renderNotesPanel(); });
+  const voiceBtn = document.getElementById('voiceNoteBtn');
+  if (voiceBtn) voiceBtn.addEventListener('click', toggleNoteRecording);
+panelContent.querySelectorAll("[data-noteedit]").forEach(btn => {
+
+    btn.onclick = () => {
+
+        editingNoteId = btn.dataset.noteedit;
+
+        addingNote = false;
+
+        renderNotesPanel();
+
+    };
+
+});
+panelContent.querySelectorAll("[data-notedelete]").forEach(btn => {
+
+    btn.onclick = async () => {
+
+        const { error } = await sb
+            .from("notes_self")
+            .delete()
+            .eq("id", btn.dataset.notedelete);
+
+        if (error) {
+
+            alert(error.message);
+
+            return;
+
+        }
+
+        await loadNotes();
+
+        renderNotesPanel();
+
+    };
+
+});
+  panelContent.querySelectorAll('[data-ncancel]').forEach(b => b.addEventListener('click', () => { editingNoteId = null; addingNote = false; renderNotesPanel(); }));
+panelContent.querySelectorAll("[data-nsave]").forEach(btn => {
+
+    btn.onclick = async () => {
+
+        const id = btn.dataset.nsave;
+
+        const title =
+            document.getElementById(`nf-title-${id}`).value.trim();
+
+
+const content =
+document
+.getElementById(`nf-content-${id}`)
+.innerHTML
+.trim();
+        if (!title) return;
+
+        if (id === "new") {
+
+            const { error } = await sb
+                .from("notes_self")
+                .insert({
+
+                    user_id: currentUser.id,
+
+                    title,
+
+                    content,
+
+                    audio_url: null
+
+                });
+
+            if (error) {
+
+                alert(error.message);
+
+                return;
+
+            }
+
+            addingNote = false;
+
+        }
+
+        else {
+
+            const { error } = await sb
+                .from("notes_self")
+                .update({
+
+                    title,
+
+                    content
+
+                })
+                .eq("id", id);
+
+            if (error) {
+
+                alert(error.message);
+
+                return;
+
+            }
+
+            editingNoteId = null;
+
+        }
+
+        await loadNotes();
+
+        renderNotesPanel();
+
+    };
+
+});
+}
+async function toggleNoteRecording() {
+  if (!isRecordingNote) { const ok = await startRecording('note'); if (ok) { isRecordingNote = true; renderNotesPanel(); } }
+  else { stopRecording(); isRecordingNote = false; renderNotesPanel(); }
+}
+function formatNote(command){
+
+    document.execCommand(command,false,null);
+
+}
+document.addEventListener("keydown", function(e){
+
+    const active = document.activeElement;
+
+    if(!active) return;
+
+    if(!active.classList.contains("note-editor")) return;
+
+    if(e.ctrlKey && e.key.toLowerCase()==="b"){
+
+        e.preventDefault();
+
+        formatNote("bold");
+
+    }
+
+    if(e.ctrlKey && e.key.toLowerCase()==="i"){
+
+        e.preventDefault();
+
+        formatNote("italic");
+
+    }
+
+});
+
+/* ============ ANALYTICS ("Ascent Log") ============ */
+let analyticsView = 'overview';
+
+function barRow(label, percent, color) {
+  return `<div style="margin-bottom:10px;"><div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;"><span>${escapeHtml(label)}</span><span class="mono" style="color:var(--text-muted); font-size:11px;">${percent}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${percent}%; background:${color};"></div></div></div>`;
+}
+function svgLineChart(values, labels) {
+  const w = 340, h = 130, pad = 12;
+  const stepX = (w - 2 * pad) / (values.length - 1);
+  const pts = values.map((v, i) => [pad + i * stepX, h - pad - (v / 100) * (h - 2 * pad)]);
+  const linePath = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const areaPath = linePath + ` L${pts[pts.length - 1][0].toFixed(1)},${h - pad} L${pts[0][0].toFixed(1)},${h - pad} Z`;
+  const dots = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === pts.length - 1 ? 4 : 2.5}" fill="${i === pts.length - 1 ? 'var(--accent)' : 'var(--moss)'}" />`).join('');
+  const labelsHtml = labels.map((d, i) => `<text x="${pts[i][0].toFixed(1)}" y="${h - 1}" font-size="8" fill="var(--text-muted)" text-anchor="middle" font-family="IBM Plex Mono, monospace">${d}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto;"><path d="${areaPath}" fill="var(--moss-soft)" opacity="0.7"/><path d="${linePath}" fill="none" stroke="var(--moss)" stroke-width="2"/>${dots}${labelsHtml}</svg>`;
+}
+function renderAnalyticsPanel() {
+  const activeGoals = goalsData.filter(g => g.status !== 'completed');
+  const avgProgress = activeGoals.length ? Math.round(activeGoals.reduce((s, g) => s + g.progress, 0) / activeGoals.length) : 0;
+  let inner = '';
+  if (analyticsView === 'overview') inner = analyticsOverviewHtml(activeGoals, avgProgress);
+  else if (analyticsView === 'weekly') inner = analyticsWeeklyHtml(avgProgress);
+  else if (analyticsView === 'monthly') inner = analyticsMonthlyHtml(avgProgress);
+  else if (analyticsView === 'goalwise') inner = analyticsGoalwiseHtml(activeGoals);
+  panelContent.innerHTML = `
+    <div class="pill-row">
+      <div class="pill ${analyticsView === 'overview' ? 'active' : ''}" data-aview="overview">Overview</div>
+      <div class="pill ${analyticsView === 'weekly' ? 'active' : ''}" data-aview="weekly">Weekly</div>
+      <div class="pill ${analyticsView === 'monthly' ? 'active' : ''}" data-aview="monthly">Monthly</div>
+      <div class="pill ${analyticsView === 'goalwise' ? 'active' : ''}" data-aview="goalwise">Goal-wise</div>
+    </div>${inner}`;
+  panelContent.querySelectorAll('[data-aview]').forEach(p => p.addEventListener('click', () => { analyticsView = p.dataset.aview; renderAnalyticsPanel(); }));
+}
+function analyticsOverviewHtml(activeGoals, avgProgress) {
+  const weekly = [58, 62, 55, 70, 66, 74, Math.min(100, Math.round(40 + avgProgress * 0.6))];
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'];
+  const catTotals = {};
+  activeGoals.forEach(g => { if (!catTotals[g.category]) catTotals[g.category] = { sum: 0, count: 0 }; catTotals[g.category].sum += g.progress; catTotals[g.category].count++; });
+  const catColors = ['var(--moss)', 'var(--accent)', 'var(--gold)']; let ci = 0;
+  const catBars = Object.entries(catTotals).map(([cat, v]) => barRow(cat, Math.round(v.sum / v.count), catColors[ci++ % catColors.length])).join('');
+  let momentumMsg;
+  if (avgProgress >= 66) momentumMsg = "You're climbing faster than your average pace this month.";
+  else if (avgProgress >= 40) momentumMsg = 'Steady footing. Small, consistent steps are adding up.';
+  else momentumMsg = 'Early on the trail — progress compounds slower at the start than it feels like it should.';
+  const completedCount = goalsData.filter(g => g.status === 'completed').length;
+  return `
+    <div class="panel-section"><h3>Elevation gained this week</h3>${svgLineChart(weekly, days)}<div class="card-note" style="margin-top:6px;">${momentumMsg}</div></div>
+    <div class="panel-section"><h3>Progress by category</h3>${catBars || '<div class="card-note">Add a goal to see this fill in.</div>'}</div>
+    <div class="panel-section"><h3>This session</h3><div class="card-item"><span class="card-note">${moduleStore.reflections.length} reflections logged &middot; ${moduleStore.decisions.length} decisions journaled &middot; ${moduleStore.lessons.length} lessons collected &middot; ${completedCount} goals completed all-time</span></div></div>
+    <div class="panel-section"><h3>Comebacks &gt; streaks</h3><div class="card-item"><span class="card-note">3 of your last 4 pauses turned into a return within two days. That's the number that matters here — not how many days in a row you showed up.</span></div></div>`;
+}
+function analyticsWeeklyHtml(avgProgress) {
+  const weeks = [55, 61, 58, Math.round(avgProgress)];
+  const labels = ['Week 1', 'Week 2', 'Week 3', 'This week'];
+  const bars = weeks.map((v, i) => barRow(labels[i], v, 'var(--moss)')).join('');
+  return `<div class="panel-section"><h3>Weekly average progress</h3>${bars}<div class="card-note">Comparing your average goal progress across the last four weeks.</div></div>`;
+}
+function analyticsMonthlyHtml(avgProgress) {
+  const now = new Date(); const labels = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); labels.push(d.toLocaleDateString('en-US', { month: 'short' })); }
+  const values = [50, 54, 58, 60, 63, Math.round(avgProgress)];
+  const bars = values.map((v, i) => barRow(labels[i], v, 'var(--gold)')).join('');
+  return `<div class="panel-section"><h3>Monthly trend</h3>${bars}<div class="card-note">Six-month view of average progress across active goals.</div></div>`;
+}
+function analyticsGoalwiseHtml(activeGoals) {
+  if (!activeGoals.length) return '<div class="panel-section"><h3>Goal-wise breakdown</h3><div class="card-note">No active goals yet.</div></div>';
+  const colors = ['var(--moss)', 'var(--accent)', 'var(--gold)'];
+  const bars = activeGoals.map((g, i) => barRow(g.title, g.progress, colors[i % colors.length])).join('');
+  return `<div class="panel-section"><h3>Goal-wise breakdown</h3>${bars}</div>`;
+}
+
+/* ============ FOCUS TIMER ============ */
+let timerInterval = null;
+let secondsLeft = 25 * 60;
+function initTimer() {
+  secondsLeft = 25 * 60; updateTimerDisplay();
+  document.getElementById('timerStart').onclick = toggleTimer;
+  document.getElementById('timerReset').onclick = () => { clearInterval(timerInterval); timerInterval = null; secondsLeft = 25 * 60; updateTimerDisplay(); document.getElementById('timerStart').textContent = 'Start'; };
+}
+function toggleTimer() {
+  const btn = document.getElementById('timerStart');
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; btn.textContent = 'Start'; }
+  else { btn.textContent = 'Pause'; timerInterval = setInterval(() => { secondsLeft--; updateTimerDisplay(); if (secondsLeft <= 0) { clearInterval(timerInterval); timerInterval = null; } }, 1000); }
+}
+function updateTimerDisplay() {
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const s = String(secondsLeft % 60).padStart(2, '0');
+  const el = document.getElementById('timerDisplay');
+  if (el) el.textContent = `${m}:${s}`;
+}
+
+/* ============ COMPASS STRIP ============ */
+function renderCompassStrip() {
+  const active = goalsData.filter(g => g.status !== 'completed');
+  const avg = active.length ? Math.round(active.reduce((s, g) => s + g.progress, 0) / active.length) : 0;
+  const nextGoal = active.slice().sort((a, b) => (a.due || '').localeCompare(b.due || ''))[0];
+  const upcoming = scheduleData.slice().filter(s => s.date >= todayStr()).sort((a, b) => a.date.localeCompare(b.date))[0];
+  document.getElementById('compassStrip').innerHTML = `
+    <div class="compass-card terra" data-glyph="&#9650;"><div class="card-badge">&#9650;</div><div class="compass-label">Where you're headed</div>
+      <div class="compass-body">${nextGoal ? escapeHtml(nextGoal.title) + ' — ' : 'No active goal yet — '}<span class="compass-body accent">${nextGoal ? escapeHtml(nextGoal.due) : 'add one'}</span></div></div>
+    <div class="compass-card moss" data-glyph="&#10022;"><div class="card-badge">&#10022;</div><div class="compass-label">Reflection prompt</div>
+      <div class="compass-body">What made yesterday's session easier to start than most?</div></div>
+    <div class="compass-card gold" data-glyph="&#128197;"><div class="card-badge">&#128197;</div><div class="compass-label">On your radar</div>
+      <div class="compass-body">${upcoming ? escapeHtml(upcoming.title) + ' — ' + formatDateLabel(upcoming.date) : 'Nothing scheduled yet.'}</div></div>`;
+}
+renderCompassStrip();
+
+/* ============ SUMMIT REGISTER (feedback) ============ */
+const registerTab = document.getElementById('registerTab');
+let registerEntries = [{ who: 'M. OKAFOR — SIGNED JUL 9', note: "The pause between goal and reflection feels right. Doesn't feel like punishment." }];
+registerTab.addEventListener('click', () => {
+  panelTitle.textContent = 'Summit Register'; panelElev.textContent = 'LEAVE A NOTE FOR THE NEXT PERSON ON THE TRAIL';
+  renderRegister(); panel.classList.add('open'); backdrop.classList.add('open');
+});
+function renderRegister() {
+  const entriesHtml = registerEntries.map(e => `<div class="register-entry"><div class="who mono">${e.who}</div><div class="note">${e.note}</div></div>`).join('');
+  panelContent.innerHTML = `
+    <div class="panel-section"><h3>Sign the register</h3><div class="prompt-box">
+      <input type="text" id="regName" placeholder="Name or initials (optional)" style="margin-bottom:8px;">
+      <textarea id="regNote" placeholder="What's working, what's not, what you wish this did..."></textarea>
+      <button class="btn" id="regSubmit">Sign &amp; add entry</button></div></div>
+    <div class="panel-section"><h3>Previous entries</h3><div class="register-panel-body" style="padding:4px 4px;">${entriesHtml}</div></div>`;
+  document.getElementById('regSubmit').addEventListener('click', () => {
+    const note = document.getElementById('regNote').value.trim();
+    if (!note) return;
+    const name = document.getElementById('regName').value.trim() || 'ANONYMOUS';
+    const date = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    registerEntries.unshift({ who: `${name.toUpperCase()} — SIGNED ${date.toUpperCase()}`, note });
+    renderRegister();
+  });
+}
+
+(async function () {
+    const { data, error } = await sb.auth.getUser();
+
+    if (error || !data.user) return;
+
+    currentUser = data.user;
+
+
+    await loadGoals();
+    await loadReflections();
+await loadDecisions();
+await loadVault();
+await loadNotes();
+
+    const { data: profile } = await sb
+        .from("profiles")
+        .select("username")
+        .eq("id", currentUser.id)
+        .single();
+
+    completeSignIn(
+        profile?.name || currentUser.email.split("@")[0],
+        currentUser.email
+    );
+
+})();
+
+</script>
+
+</body>
+</html>
